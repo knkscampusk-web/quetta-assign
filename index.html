@@ -110,6 +110,113 @@ textarea.mono{font-size:13px}
 .drop.loaded strong{color:var(--teal-d)}
 .drop.small-drop{min-height:72px;padding:10px;margin-bottom:12px}
 details.upl{margin-bottom:16px}
+.tt-notes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+.tt-notes details.panel{margin:0}
+.tt-notes summary{cursor:default}
+.tt-notes summary::after,.tt-notes summary::before{display:none!important}
+.tt-notes summary::-webkit-details-marker{display:none}
+.tt-notes textarea{width:100%;min-height:92px}
+@media (max-width:900px){.tt-notes{grid-template-columns:1fr}}
+#tti .imp{width:min(760px,100%)}
+.tti-sum{font-size:15px;margin:2px 0 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.tti-sum span{color:var(--sub);font-size:13px}
+.tti-todo{border:1.5px solid #F1C4BF;background:#FFF8F7;border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.tti-todo h4{margin:0 0 8px;font-size:14px;color:var(--red)}
+.tti-todo p{margin:0 0 8px;font-weight:700;font-size:13.5px}
+.tti-todo p small{font-weight:400;color:var(--sub);margin-left:6px}
+.tti-todo ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--ink)}
+.tti-pick{display:flex;flex-wrap:wrap;gap:8px 16px}
+.tti-pick label{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.tti-pick select{height:32px;border:1.5px solid var(--red);border-radius:8px;padding:0 6px;background:#fff}
+.tti-ok{margin:0 0 12px;padding:12px 16px;border-radius:12px;background:var(--teal-t);color:var(--teal-d);font-weight:700}
+.tti-notes{margin:0 0 12px;padding-left:18px;font-size:12.5px;color:var(--sub)}
+.tti-more{border-top:1px solid var(--line);padding-top:10px}
+.tti-more summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--sub);list-style:none}
+.tti-more summary::-webkit-details-marker{display:none}
+.tti-more summary::before{content:"▸ ";color:var(--muted)}
+.tti-more[open] summary::before{content:"▾ "}
+.tti-more summary span{font-weight:400;color:var(--muted);margin-left:6px;font-size:12.5px}
+#ttiApply:disabled{opacity:.55;cursor:not-allowed}
+/* --- 간단 흐름 (3단계) --- */
+.sp{flex:1}
+.views.steps{display:flex;align-items:center;gap:6px}
+.stepv{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 6px;border-radius:999px;font-weight:700;font-size:14.5px}
+.stepv i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--sub);font-style:normal;font-size:12.5px;font-weight:800}
+.stepv.done i{background:var(--teal);color:#fff}
+.stepv[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.stepv[aria-selected="true"] i{background:#fff;color:var(--ink)}
+.sarr{color:var(--muted)}
+.more-wrap{position:relative}
+.more{width:38px;height:38px;border:1px solid var(--line-2);border-radius:10px;background:#fff;font-size:20px;font-weight:800;color:var(--sub);cursor:pointer;line-height:1}
+.more[aria-expanded="true"]{border-color:var(--ink);color:var(--ink)}
+.menu{position:absolute;right:0;top:calc(100% + 6px);min-width:280px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(35,31,32,.16);padding:8px;z-index:50}
+.menu .mh{font-size:11px;color:var(--muted);font-weight:700;padding:8px 12px 4px}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.mi{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border-radius:8px;font-size:14px;cursor:pointer;color:var(--ink)}
+.mi:hover,.mi:focus-visible{background:var(--canvas)}
+.mi small{font-size:12px;color:var(--muted)}
+.mi.red{color:var(--red)}
+.mi.auto-sw{font-weight:400}
+.mi[hidden]{display:none}
+.upv{padding:48px 24px 64px;display:flex;flex-direction:column;align-items:center}
+.bigdrop{width:min(860px,100%);min-height:320px;border:2px dashed var(--teal);border-radius:20px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:32px;cursor:pointer;transition:background .15s}
+.bigdrop:hover,.bigdrop.over{background:#F5FCFC}
+.bigdrop .bd-ic{width:64px;height:64px;border-radius:18px;background:var(--teal-t);display:grid;place-items:center;color:var(--teal)}
+.bigdrop h2{margin:6px 0 0;font-size:24px;font-weight:800}
+.bigdrop p{margin:0;color:var(--sub)}
+.bigdrop p b{color:var(--teal-d)}
+.bigdrop .btn{margin-top:10px;pointer-events:none}
+.lastfile{width:min(860px,100%);margin-top:18px;display:flex;align-items:center;gap:14px;padding:16px 20px;background:#fff;border:1px solid var(--line);border-radius:16px}
+.lastfile .lf-ic{width:40px;height:40px;border-radius:10px;background:#E4F3E8;display:grid;place-items:center;color:#1F7A3A;font-weight:800;font-size:12px;flex:none}
+.lastfile b{font-size:15px}
+.lastfile small{display:block;color:var(--sub);font-size:12.5px;margin-top:2px}
+.lastfile .warnt{color:var(--red);font-weight:700}
+.up-alt{margin-top:16px}
+.docv{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;padding:18px 24px 48px;align-items:start}
+.doc-list{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;position:sticky;top:76px;max-height:calc(100vh - 100px);overflow:auto}
+.doc-list input{width:100%;height:36px;margin-bottom:8px}
+.dl{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;width:100%;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+.dl:hover{background:var(--canvas)}
+.dl.on{background:var(--teal-t);color:var(--teal-d);font-weight:800}
+.dl small{color:var(--muted);font-size:12px;font-weight:500}
+.dl small.w{color:var(--red);font-weight:700}
+.doc-bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.docv .stage{padding:0}
+.docv .stage-bar{display:none}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:440px;max-width:100%;background:#fff;box-shadow:-12px 0 32px rgba(35,31,32,.14);z-index:60;display:flex;flex-direction:column}
+.drawer .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.drawer .dh h3{margin:0;font-size:18px;font-weight:800}
+.drawer .dh .cp-x{position:static}
+#drawerBody{overflow:auto;padding:12px 16px 16px;flex:1}
+#drawerBody details.panel{margin:0 0 10px;max-width:none}
+#drawerBody .dgroup{font-size:11px;font-weight:800;color:var(--muted);margin:14px 4px 6px;letter-spacing:.02em}
+#drawerBody .dgroup:first-child{margin-top:2px}
+#drawerBody .status,#drawerBody .issues{margin:6px 2px 10px}
+body.drawer-on .docv{margin-right:440px}
+.adv-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--peri-t);border:1px solid #D7DCF0;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--sub)}
+.adv-bar b{color:var(--ink)}
+.adv-bar .btn{margin-left:auto}
+.ttv.editing #ttTable td.c{cursor:pointer}
+.ttv:not(.editing) #ttTable td.c{cursor:default}
+@media (max-width:900px){.docv{grid-template-columns:1fr}.doc-list{position:static;max-height:240px}body.drawer-on .docv{margin-right:0}}
+.tp-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.tp-head b{font-size:15px}
+.tp-head .btn{margin-left:auto}
+.tp-grid{display:grid;grid-template-columns:repeat(3,56px 1fr 1fr);gap:6px 8px;align-items:center}
+.tp-grid span{font-size:12px;color:var(--muted);font-weight:600}
+.tp-grid span.on{color:var(--ink);font-weight:800}
+.tp-grid input{height:30px;border:1px solid var(--line-2);border-radius:6px;padding:0 8px;min-width:0;width:100%}
+.tp-grid input:not(:placeholder-shown){border-color:var(--teal);background:var(--teal-t);font-weight:700}
+@media (max-width:900px){.tp-grid{grid-template-columns:repeat(1,56px 1fr 1fr)}}
+.tv-opts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;font-size:13px}
+.tv-opts label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.tv-opts .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.tv-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 12px}
+.tv-names label{display:flex;align-items:center;gap:8px;font-size:13px}
+.tv-names label b{min-width:56px;font-size:12px;color:var(--sub);font-weight:700}
+.tv-names label small{font-size:11px;color:var(--muted);white-space:nowrap}
+.tv-names input{flex:1;min-width:0;height:30px;border:1px solid var(--line-2);border-radius:6px;padding:0 8px}
 .course-chip{display:inline-flex;align-items:center;gap:6px;margin-left:14px;height:32px;padding:0 12px;border:1.5px solid var(--teal);border-radius:999px;background:var(--teal-t);color:var(--teal-d);font-weight:800;font-size:14px;cursor:pointer}
 .course-chip .cc-label{font-size:11px;font-weight:600;color:var(--sub)}
 .course-chip i{font-style:normal;font-size:11px}
@@ -529,21 +636,31 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 <header class="bar">
   <div class="brand"><b>QUETTA</b><span>수업 배정 · 시간표</span><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
-    <label class="auto-sw" title="이 PC 크롬에 작업을 자동으로 저장합니다. 다른 사람 PC에서는 꺼 두세요."><input type="checkbox" id="autoToggle" role="switch"><span class="trk" aria-hidden="true"></span>이 PC 자동 저장</label>
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
-    <button class="btn ghost small" id="btnClearAuto" type="button" title="이 PC 브라우저에 저장된 작업을 지웁니다">이 PC 저장 지우기</button>
-    <button class="btn" id="btnLoad" type="button"><i data-lucide="folder-open"></i>작업 파일 열기</button>
-    <button class="btn" id="btnSave" type="button"><i data-lucide="save"></i>작업 파일 저장</button>
+    <div class="more-wrap">
+      <button type="button" class="more" id="btnMore" aria-haspopup="menu" aria-expanded="false" title="더 보기" aria-label="더 보기">⋯</button>
+      <div class="menu" id="moreMenu" role="menu" hidden>
+        <div class="mh">작업 파일</div>
+        <button type="button" class="mi" id="btnSave" role="menuitem">작업 파일 저장 <small>백업 · 다른 PC로</small></button>
+        <button type="button" class="mi" id="btnLoad" role="menuitem">작업 파일 열기</button>
+        <label class="mi auto-sw" title="이 PC 크롬에 작업을 자동으로 저장합니다. 다른 사람 PC에서는 꺼 두세요."><span>이 PC 자동 저장</span><input type="checkbox" id="autoToggle" role="switch"><span class="trk" aria-hidden="true"></span></label>
+        <button type="button" class="mi red" id="btnClearAuto" role="menuitem">이 PC 저장 지우기</button>
+        <hr>
+        <div class="mh">고급</div>
+        <button type="button" class="mi" data-adv="stat" role="menuitem">과목배정표 직접 편집</button>
+        <button type="button" class="mi" data-adv="upl" role="menuitem">편성·명단 엑셀 올리기</button>
+        <button type="button" class="mi" data-adv="legacy" role="menuitem">예전 배정표 엑셀 올리기</button>
+      </div>
+    </div>
     <input type="file" id="fileLoad" accept=".json,application/json" hidden>
   </div>
 </header>
 
 <nav class="nav">
   <div class="views" role="tablist" aria-label="작업 단계">
-    <button class="view" type="button" role="tab" data-v="stat" aria-selected="true">① 과목배정</button>
-    <button class="view" type="button" role="tab" data-v="notice" aria-selected="false">② 과목배정 안내</button>
-    <button class="view" type="button" role="tab" data-v="grid" aria-selected="false">③ 시간표 작성</button>
-    <button class="view" type="button" role="tab" data-v="tt" aria-selected="false">④ 시간표 안내</button>
+    <button class="view stepv" type="button" role="tab" data-v="up" aria-selected="true"><i>1</i>시간표 올리기</button><span class="sarr" aria-hidden="true">›</span>
+    <button class="view stepv" type="button" role="tab" data-v="grid" aria-selected="false"><i>2</i>확인하기</button><span class="sarr" aria-hidden="true">›</span>
+    <button class="view stepv" type="button" role="tab" data-v="doc" aria-selected="false"><i>3</i>안내문 만들기</button>
   </div>
   <div class="tabs" id="tabs" role="tablist" aria-label="교과"></div>
 </nav>
@@ -603,14 +720,6 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
       <ul class="issues" id="issues"></ul>
     </div>
 
-    <div class="step">
-      <div class="step-head"><span class="step-no">3</span><div><h2>배정 안내문 PDF</h2><p>미리보기를 확인한 뒤 저장하세요.</p></div></div>
-      <div class="save-row">
-        <button class="btn primary" type="button" data-pdf="notice" data-mode="zip"><i data-lucide="file-archive"></i><span>선생님별 PDF</span></button>
-        <button class="btn" type="button" data-pdf="notice" data-mode="one"><i data-lucide="file-text"></i><span>전체 한 파일</span></button>
-      </div>
-      <p class="privacy">모든 처리는 이 브라우저 안에서만 이뤄지고 어디에도 전송되지 않습니다. 작업 파일에는 명단과 시간표가 들어가니, 학원 공용 폴더에만 보관하고 GitHub 등 인터넷에는 올리지 마세요.</p>
-    </div>
   </section>
 
   <section class="stage" aria-label="배정 안내문 미리보기">
@@ -619,12 +728,50 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
       <div class="pager"><button type="button" data-nav="n-1" aria-label="이전">‹</button><select id="jumpN" aria-label="선생님 선택"></select><button type="button" data-nav="n+1" aria-label="다음">›</button></div>
     </div>
     <div class="sheet-wrap" id="wrapN"></div>
-    <div class="empty" id="emptyN"><strong>명단을 올리면 여기에 안내문이 나와요</strong>왼쪽 2번 칸에 엑셀 명단을 끌어다 놓아 주세요.</div>
+    <div class="empty" id="emptyN"><strong>시간표를 올리면 여기에 안내문이 나와요</strong>① 시간표 올리기에서 시간표 엑셀을 올려 주세요.</div>
   </section>
 </main>
 
 <!-- ============ ① 과목배정 ============ -->
-<main class="statv" id="vStat">
+<main class="upv" id="vUp">
+  <label class="bigdrop" id="dropTt" for="fileTt" tabindex="0">
+    <span class="bd-ic" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg></span>
+    <h2>시간표 엑셀을 여기에 끌어다 놓으세요</h2>
+    <p>반 기준 전체 시간표 (.xlsx) · <b id="upAcad">퀘타에는 Q 수업</b>만 가져와요</p>
+    <span class="btn primary">파일 고르기</span>
+  </label>
+  <div class="lastfile" id="lastFile" hidden></div>
+  <p class="up-alt"><button type="button" class="linkbtn" data-adv="stat">엑셀 없이 직접 입력하기 ›</button></p>
+</main>
+
+<main class="docv" id="vDoc" hidden>
+  <aside class="doc-list"><input class="t" id="docSearch" placeholder="선생님 찾기" aria-label="선생님 찾기"><div id="docList"></div></aside>
+  <section class="doc-main">
+    <div class="doc-bar">
+      <div class="seg" id="docSeg" role="tablist" aria-label="안내문 종류"><button type="button" data-doc="notice">배정 안내문</button><button type="button" data-doc="tt">시간표 안내</button></div>
+      <span class="sp"></span>
+      <button type="button" class="btn" id="btnSettings">⚙ 설정</button>
+      <div class="more-wrap">
+        <button type="button" class="btn primary" id="btnPdf" aria-haspopup="menu" aria-expanded="false">PDF 만들기 ▾</button>
+        <div class="menu" id="pdfMenu" role="menu" hidden>
+          <button type="button" class="mi" data-pdf="notice" data-mode="zip" role="menuitem"><span>선생님별 PDF (ZIP)</span></button>
+          <button type="button" class="mi" data-pdf="notice" data-mode="one" role="menuitem"><span>전체 한 파일</span></button>
+          <button type="button" class="mi" data-pdf="tt" data-mode="zip" role="menuitem"><span>선생님별 PDF (ZIP)</span></button>
+          <button type="button" class="mi" data-pdf="tt" data-mode="one" role="menuitem"><span>전체 한 파일</span></button>
+        </div>
+      </div>
+    </div>
+    <div id="docStage"></div>
+  </section>
+</main>
+<aside class="drawer" id="drawer" hidden aria-label="설정">
+  <div class="dh"><h3>설정</h3><button type="button" class="cp-x" id="drawerClose" aria-label="설정 닫기">✕</button></div>
+  <div id="drawerBody"></div>
+  <p class="privacy" style="margin:0 16px 16px">모든 처리는 이 브라우저 안에서만 이뤄지고 어디에도 전송되지 않습니다. 작업 파일에는 명단과 시간표가 들어가니, 학원 공용 폴더에만 보관하고 GitHub 등 인터넷에는 올리지 마세요.</p>
+</aside>
+
+<main class="statv" id="vStat" hidden>
+  <div class="adv-bar"><b>고급 · 과목배정표 직접 편집</b><span>여기서 바꾼 내용은 ② 확인하기와 ③ 안내문에 바로 반영돼요.</span><button type="button" class="btn small" data-v="grid">② 확인하기로 ›</button></div>
   <div class="stat-head">
     <div><h2 id="statTitle">과목배정</h2><p class="hint" style="margin:2px 0 0">칸이나 카드를 눌러 선생님을 추가·삭제하고 시수를 바로 고칠 수 있어요. 고친 내용은 배정 명단에 자동으로 반영됩니다.</p></div>
     <div class="status" id="statChips" style="margin:0"></div>
@@ -677,11 +824,15 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
     </div>
     <label class="ovall" id="ovAllWrap" hidden><input type="checkbox" id="ovAll"> 모든 교과 함께 보기</label>
     <span class="hint" id="ovHint" style="margin:0" hidden>입력한 시간표가 그룹별로 모이고, 자율선택은 한 줄에 모여요. 칸에 마우스를 올리면 자세히 보여요.</span>
-    <span class="tt-up"><button class="btn small primary" type="button" id="btnTtImport"><i data-lucide="file-spreadsheet"></i>시간표 엑셀로 채우기</button><span class="hint" style="margin:0">반 기준 전체 시간표를 올리거나 이 화면에 끌어다 놓으세요</span></span>
+    <span class="tt-up" hidden><button class="btn small primary" type="button" id="btnTtImport"><i data-lucide="file-spreadsheet"></i>시간표 엑셀로 채우기</button><span class="hint" style="margin:0">반 기준 전체 시간표를 올리거나 이 화면에 끌어다 놓으세요</span></span>
+    <span id="ttStatusTop" class="status" style="margin:0"></span>
+    <span class="sp"></span>
+    <button type="button" class="btn" id="btnEditTt" aria-pressed="false">✎ 고치기</button>
+    <button type="button" class="btn primary" data-v="doc">안내문 만들기 ›</button>
     <input type="file" id="fileTt" accept=".xlsx,.xls" hidden>
   </div>
   <details class="panel tt-check" id="ttCheck" open hidden></details>
-  <div class="tt-tools" id="inputTools">
+  <div class="tt-tools" id="inputTools" hidden>
     <button class="btn small on" type="button" data-tool="fill"><i data-lucide="paintbrush"></i>채우기</button>
     <button class="btn small" type="button" data-tool="erase"><i data-lucide="eraser"></i>지우개</button>
     <button class="btn small" type="button" data-tool="block"><i data-lucide="ban"></i>입력불가 칠하기</button>
@@ -693,7 +844,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
   <div class="tt-scroll ov" id="ovScroll" hidden><table class="tt ovt" id="ovTable"></table></div>
   <div class="status" id="ttStatus"></div>
   <ul class="tt-warn" id="ttWarn"></ul>
-  <div class="empty" id="emptyG" hidden><strong>먼저 ① 과목배정에서 배정을 입력하거나, 위의 '시간표 엑셀로 채우기'로 전체 시간표를 올려 주세요</strong>명단에 있는 선생님이 여기에 한 줄씩 나타납니다.</div>
+  <div class="empty" id="emptyG" hidden><strong>먼저 ① 시간표 올리기에서 시간표 엑셀을 올려 주세요</strong>올리면 이 교과 선생님이 여기에 한 줄씩 나타납니다.</div>
 </main>
 
 <!-- ============ ④ 시간표 안내 ============ -->
@@ -702,15 +853,28 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
     <span class="who" id="whoT"></span>
     <div class="pager"><button type="button" data-nav="t-1" aria-label="이전">‹</button><select id="jumpT" aria-label="선생님 선택"></select><button type="button" data-nav="t+1" aria-label="다음">›</button></div>
   </div>
-  <div class="tt-actions" id="actT" hidden>
-    <button class="btn primary" type="button" data-pdf="tt" data-mode="zip"><i data-lucide="file-archive"></i><span>선생님별 시간표 PDF</span></button>
-    <button class="btn" type="button" data-pdf="tt" data-mode="one"><i data-lucide="file-text"></i><span>전체 한 파일</span></button>
-  </div>
+  <div id="actT" hidden></div>
   <details class="panel ttnote-edit" open>
-    <summary><span>상단 주요 일정</span><span class="meta">모든 교과 시간표에 똑같이 들어가요 · 오른쪽 위 빈자리</span></summary>
+    <summary><span>공통 안내 · 오른쪽 위</span><span class="meta">모든 교과 선생님 시간표에 똑같이 들어가요</span></summary>
     <div class="panel-body">
       <textarea class="t" id="cTtTop" data-common="ttTop" rows="3" placeholder="한 줄에 하나씩, '제목: 내용'으로 적으면 제목이 굵게 나와요.&#10;예) 개강: 2026년 2월 23일(월) 1교시부터 정상수업&#10;예) 정규시즌 입소: 2월 20일(금)"></textarea>
     </div>
+  </details>
+  <details class="panel ttnote-edit" id="ttViewPanel">
+    <summary><span>표기 조정</span><span class="meta" id="ttViewMeta">시간표 칸과 나의 수업에 보이는 글자</span></summary>
+    <div class="panel-body">
+      <div class="tv-opts">
+        <div class="seg" role="radiogroup" aria-label="칸 안 순서"><button type="button" data-tvorder="ban">반 먼저</button><button type="button" data-tvorder="subj">과목 먼저</button></div>
+        <label><input type="checkbox" data-tvopt="showBan"> 칸에 반 이름 보이기</label>
+        <label><input type="checkbox" data-tvopt="showHours"> 나의 수업에 '주 n시간' 보이기</label>
+      </div>
+      <p class="hint" style="margin:10px 0 6px" id="ttViewHint">과목별 표시 이름 · 비워 두면 기본 이름으로 돌아가요. 배정 안내문에도 같이 바뀌어요.</p>
+      <div class="tv-names" id="ttViewNames"></div>
+    </div>
+  </details>
+  <details class="panel ttnote-edit" id="tpPanel">
+    <summary><span>선생님별 교시 시각</span><span class="meta" id="tpMeta">모두 기본 교시 시각</span></summary>
+    <div class="panel-body" id="tpBody"></div>
   </details>
   <details class="panel ttnote-edit" id="ttNotePanel" open>
     <summary><span id="ttNoteTitle">시간표 하단 안내 사항</span><span class="meta" id="ttNoteMeta">이 교과 선생님 시간표에만 들어가요</span></summary>
@@ -719,7 +883,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
     </div>
   </details>
   <div class="sheet-wrap" id="wrapT"></div>
-  <div class="empty" id="emptyT"><strong>배정 명단과 시간표를 먼저 입력해 주세요</strong>① 과목배정에서 배정을 입력하고 ③ 시간표 작성에서 칸을 채우면 여기에 나옵니다.</div>
+  <div class="empty" id="emptyT"><strong>시간표를 올리면 여기에 시간표 안내가 나와요</strong>① 시간표 올리기에서 시간표 엑셀을 올려 주세요.</div>
 </main>
 
 <div class="pop" id="pop" hidden></div>
@@ -737,7 +901,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
   <div class="imp" role="dialog" aria-modal="true" aria-labelledby="ttiTitle">
     <div class="imp-head"><h3 id="ttiTitle">시간표 엑셀로 채우기</h3><div class="seg" id="ttiTabs"></div></div>
     <div class="imp-body" id="ttiBody"></div>
-    <div class="imp-foot"><span class="hint" style="margin:0">자동으로 읽은 결과예요. 틀린 부분만 고치고 적용하세요.</span><div style="display:flex;gap:8px"><button class="btn" type="button" id="ttiCancel">취소</button><button class="btn primary" type="button" id="ttiApply">적용</button></div></div>
+    <div class="imp-foot"><span class="hint" style="margin:0">적용하면 이 학원의 겨울학기 배정·시간표가 이 파일 내용으로 바뀌어요. 다른 학원은 그대로예요.</span><div style="display:flex;gap:8px"><button class="btn" type="button" id="ttiCancel">취소</button><button class="btn primary" type="button" id="ttiApply">적용</button></div></div>
   </div>
 </div>
 <div class="imp-bg" id="imp" hidden>
@@ -798,7 +962,7 @@ const emptyWork = () => ({
 let settings = clone(DEFAULT_SETTINGS);
 let work = emptyWork();
 let subject = "국어";
-let view = "stat";
+let view = "up";
 let teachers = [];
 let curN = 0, curT = 0;
 let tool = "fill";
@@ -903,7 +1067,7 @@ function parseRosterFor(subj){
     }
     const hours = Number(String(hoursIn ?? "").replace(/[^0-9.]/g,""));
     if (!hoursIn || isNaN(hours)) return bad(`${name}: ${ban ? ban + " " : ""}${it.code} 시수가 숫자가 아니에요.`);
-    const x = { course: course.name, ban, code: it.code, name: it.name, kind: it.kind, bundle: it.bundle, hours };
+    const x = { course: course.name, ban, code: it.code, name: it.name, kind: it.kind, bundle: it.bundle, hours, ...(it.src ? { src: it.src } : {}) };
     if (t.items.some(y => unitKey(y) === unitKey(x))) return bad(`${name}: ${ban ? ban + " " : ""}${it.code}가 두 번 입력됐어요.`);
     t.items.push(x);
   });
@@ -975,19 +1139,21 @@ function colorOf(t, key){ const i = t.items.findIndex(x => unitKey(x) === key); 
 function ttHTML(t){
   const c = settings.common, tt = ttOf(t.name);
   const byKey = Object.fromEntries(t.items.map(x => [unitKey(x), x]));
-  const chips = t.items.map(x => `<span><i style="background:${colorOf(t,unitKey(x))}"></i>${esc(unitText(x))}${x.ban ? `<small class="cb">${esc(x.ban)}</small>` : (x.kind === "free" ? `<small class="cb">자율선택</small>` : "")}<em>주 ${esc(x.hours)}시간</em></span>`).join("")
+  const V = ttView();
+  const chips = t.items.map(x => `<span><i style="background:${colorOf(t,unitKey(x))}"></i>${esc(unitText(x))}${V.showBan ? (x.ban ? `<small class="cb">${esc(x.ban)}</small>` : (x.kind === "free" ? `<small class="cb">자율선택</small>` : "")) : ""}${V.showHours ? `<em>주 ${esc(x.hours)}시간</em>` : ""}</span>`).join("")
     || `<span style="border-color:#C0392B;color:#C0392B">배정된 수업이 없어요</span>`;
   const skip = new Set(); const span = {};
   DAYS.forEach((d, di) => { for (let p=0; p<NP; p++){ const k = slotKey(di,p), v = tt[k]; if (!v || skip.has(k)) continue; let n = 1; while (p+n < NP && tt[slotKey(di,p+n)] === v){ skip.add(slotKey(di,p+n)); n++; } span[k] = n; } });
   let body = "";
   for (let p=0; p<NP; p++){
-    const per = settings.periods[p] || {}, time = per.start && per.end ? `${per.start}~${per.end}` : "";
+    const per = periodsFor(t.name)[p] || {}, time = per.start && per.end ? `${per.start}~${per.end}` : "";
     body += `<tr><td class="p"><b>${p+1}교시</b>${time ? `<span>${esc(time)}</span>` : ""}</td>`;
     DAYS.forEach((d, di) => {
       const k = slotKey(di,p); if (skip.has(k)) return;
       const v = tt[k]; if (!v){ body += "<td></td>"; return; }
-      const x = byKey[v], [, ban, code] = v.split("|");
-      body += `<td class="on" rowspan="${span[k]}" style="background:${colorOf(t,v)}"><b>${esc(ban || code)}</b>${esc(ban ? unitText(x, code) : (x ? x.name : ""))}</td>`;
+      const x = byKey[v], [, ban, code] = v.split("|"), subj = unitText(x, code), place = ban || (x && x.kind === "free" ? "자율선택" : "");
+      const top = !V.showBan || !place ? subj : V.order === "ban" ? place : subj, sub2 = !V.showBan || !place ? "" : V.order === "ban" ? subj : place;
+      body += `<td class="on" rowspan="${span[k]}" style="background:${colorOf(t,v)}"><b>${esc(top)}</b>${esc(sub2)}</td>`;
     });
     body += "</tr>";
   }
@@ -1005,6 +1171,35 @@ function ttHTML(t){
 }
 
 /* ---------- 미리보기 (안내문 · 시간표 안내) ---------- */
+// 선생님별 교시 시각: 비워 둔 칸은 학원 기본 교시 시각을 쓴다
+function periodsFor(name){ const o = (work.tPeriods || {})[name] || []; return settings.periods.map((b, i) => ({ start: (o[i] && o[i].start) || b.start, end: (o[i] && o[i].end) || b.end, custom: !!(o[i] && (o[i].start || o[i].end)) })); }
+function renderTpMeta(){
+  const list = Object.keys(work.tPeriods || {}).filter(n => (work.tPeriods[n] || []).some(x => x && (x.start || x.end)));
+  $("tpMeta").textContent = list.length ? `시각을 바꾼 선생님 ${list.length}명: ${list.slice(0, 6).join(", ")}${list.length > 6 ? " 외" : ""}` : "모두 기본 교시 시각";
+}
+function renderTPeriods(t){
+  const box = $("tpBody"); if (!box) return;
+  renderTpMeta();
+  if (!t){ box.innerHTML = `<p class="hint" style="margin:0">선생님을 먼저 고르세요.</p>`; return; }
+  const o = (work.tPeriods || {})[t.name] || [], used = new Set(Object.keys(ttOf(t.name)).map(k => +k.split("-")[1] - 1));
+  box.innerHTML = `<div class="tp-head"><b>${esc(t.name)} 선생님</b><span class="hint" style="margin:0">비워 둔 칸은 기본 시각(회색 글씨)이 들어가요. 수업이 있는 교시는 굵게 표시돼요.</span>
+      <button type="button" class="btn small" id="tpReset"${o.some(x => x && (x.start || x.end)) ? "" : " disabled"}>기본 시각으로 되돌리기</button></div>
+    <div class="tp-grid">${settings.periods.map((b, i) => `<span class="${used.has(i) ? "on" : ""}">${i+1}교시</span>
+      <input data-tpi="${i}" data-tpk="start" value="${esc((o[i] || {}).start || "")}" placeholder="${esc(b.start || "시작")}" aria-label="${i+1}교시 시작">
+      <input data-tpi="${i}" data-tpk="end" value="${esc((o[i] || {}).end || "")}" placeholder="${esc(b.end || "끝")}" aria-label="${i+1}교시 끝">`).join("")}</div>`;
+}
+$("tpBody").addEventListener("input", e => {
+  const i = e.target.dataset.tpi; if (i == null) return; const t = teachers[curT]; if (!t) return;
+  const map = (work.tPeriods ||= {}), arr = map[t.name] ||= [];
+  (arr[+i] ||= {})[e.target.dataset.tpk] = e.target.value.trim();
+  if (!arr.some(x => x && (x.start || x.end))) delete map[t.name];
+  markDirty(); clearTimeout(renderTPeriods._t); renderTPeriods._t = setTimeout(() => renderStage("tt"), 200);
+  const rb = $("tpReset"); if (rb) rb.disabled = !map[t.name];
+});
+$("tpBody").addEventListener("click", e => {
+  if (e.target.id !== "tpReset") return; const t = teachers[curT]; if (!t) return;
+  delete (work.tPeriods || {})[t.name]; markDirty(); renderStage("tt"); toast(`${t.name} 선생님 교시 시각을 기본으로 되돌렸어요.`);
+});
 function countOf(t, key){ return Object.values(ttOf(t.name)).filter(v => v === key).length; }
 function renderStage(kind){
   const isN = kind === "notice";
@@ -1021,9 +1216,11 @@ function renderStage(kind){
   if (isN && t.issues.length) note = `  (확인 필요 ${t.issues.length}건)`;
   if (!isN){ const miss = t.items.filter(x => countOf(t, unitKey(x)) !== x.hours).length; if (miss) note = `  (시수와 입력 칸 수가 다른 수업 ${miss}개)`; }
   const who = $(isN ? "whoN" : "whoT"); who.textContent = `${t.name} 선생님${note}`; who.style.color = note ? "var(--red)" : "";
+  if (!isN){ const a = document.activeElement; if (a && a.tagName === "INPUT" && a.closest("#tpBody")) renderTpMeta(); else renderTPeriods(t); }
   const jump = $(isN ? "jumpN" : "jumpT");
   jump.innerHTML = teachers.map((x,i) => `<option value="${i}">${esc(x.name)} (${i+1}/${teachers.length})</option>`).join(""); jump.value = String(cur);
   bar.querySelector('[data-nav$="-1"]').disabled = cur === 0; bar.querySelector('[data-nav$="+1"]').disabled = cur === teachers.length - 1;
+  if (typeof renderDocList === "function") renderDocList();
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-nav]"); if (!b) return;
@@ -1067,7 +1264,7 @@ function renderGrid(){
   if (gridMode === "overview"){ $("emptyG").hidden = true; $("ttScroll").hidden = true; $("ovScroll").hidden = false; renderOverview(); return; }
   const table = $("ttTable");
   $("emptyG").hidden = !!teachers.length; $("ttScroll").hidden = !teachers.length;
-  if (!teachers.length){ $("ttStatus").innerHTML=""; $("ttWarn").innerHTML=""; return; }
+  if (!teachers.length){ $("ttStatus").innerHTML=""; $("ttStatusTop").innerHTML=""; $("ttWarn").innerHTML=""; return; }
   const { bad, msgs } = conflicts();
   const head1 = `<tr><th class="who" rowspan="2">선생님 · 시수</th>${DAYS.map(d => `<th colspan="${NP}" class="day-end">${d}</th>`).join("")}</tr>`;
   const head2 = `<tr>${DAYS.map(() => Array.from({length:NP}, (_,p) => { const per = settings.periods[p]||{}; return `<th class="${p===NP-1?"day-end":""}" title="${esc(per.start||"")}~${esc(per.end||"")}">${p+1}</th>`; }).join("")).join("")}</tr>`;
@@ -1093,7 +1290,8 @@ function renderGrid(){
   const sx = $("ttScroll").scrollLeft, sy = $("ttScroll").scrollTop;
   table.innerHTML = `<colgroup><col class="cw">${'<col>'.repeat(DAYS.length*NP)}</colgroup><thead>${head1}${head2}</thead><tbody>${rows}</tbody>`;
   $("ttScroll").scrollLeft = sx; $("ttScroll").scrollTop = sy;
-  $("ttStatus").innerHTML = `<span class="chip">선생님 ${teachers.length}명</span><span class="chip ${done===teachers.length?"":"plain"}">시수 입력 완료 ${done}/${teachers.length}명</span>` + (warn.length ? `<span class="chip warn">확인 필요 ${warn.length}건</span>` : "");
+  $("ttStatus").innerHTML = `<span class="chip">선생님 ${teachers.length}명</span><span class="chip ${done===teachers.length?"":"plain"}">시수 확인 ${done}/${teachers.length}</span>` + (warn.length ? `<span class="chip warn">확인할 점 ${warn.length}건</span>` : "");
+  $("ttStatusTop").innerHTML = $("ttStatus").innerHTML; $("ttStatus").hidden = true;
   $("ttWarn").innerHTML = warn.slice(0, 30).map(m => `<li>${esc(m)}</li>`).join("");
 }
 function applyCell(td, action, value){
@@ -1135,6 +1333,7 @@ $("ttTable").addEventListener("click", e => {
 });
 $("ttTable").addEventListener("pointerdown", e => {
   const td = e.target.closest("td.c"); if (!td) return;
+  if (!editMode){ if (e.button === 0) toast("칸을 고치려면 위의 '✎ 고치기'를 눌러 주세요."); return; }
   e.preventDefault(); if (e.button !== 0 && e.button !== 2) return;
   const t = teachers[+td.dataset.t], k = td.dataset.k, blocked = blOf(t.name).has(k);
   if (e.button === 2){ drag = { ti: td.dataset.t, action: "erase", value: null, seen: new Set([k]) }; applyCell(td, "erase"); return; }
@@ -1155,7 +1354,7 @@ document.addEventListener("pointermove", e => {
 });
 document.addEventListener("pointerup", () => { if (!drag) return; drag = null; renderGrid(); refreshSide(); });
 $("ttTable").addEventListener("contextmenu", e => { if (e.target.closest("td.c")) e.preventDefault(); });
-$("ttTable").addEventListener("dblclick", e => { const td = e.target.closest("td.c"); if (td && tool === "fill" && teachers[+td.dataset.t].items.length > 1) openPop(td); });
+$("ttTable").addEventListener("dblclick", e => { const td = e.target.closest("td.c"); if (td && editMode && tool === "fill" && teachers[+td.dataset.t].items.length > 1) openPop(td); });
 document.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => { tool = b.dataset.tool; document.querySelectorAll("[data-tool]").forEach(x => x.classList.toggle("on", x === b)); }));
 
 /* ---------- ③ 시간대별 보기 (요일 × 교시에 어떤 수업이 있는지) ---------- */
@@ -1219,12 +1418,13 @@ function renderOverview(){
   $("ovTable").innerHTML = `<colgroup><col style="width:110px">${'<col>'.repeat(DAYS.length*NP)}</colgroup><thead>${head1}${head2}</thead><tbody>${body}</tbody>`;
   $("ttStatus").innerHTML = rows.length ? `<span class="chip plain">${ovAll ? "모든 교과" : esc(subject)} · ${rows.length}줄</span>` + (conflicts ? `<span class="chip warn">같은 반·같은 시간 겹침 ${conflicts}곳 (빨간 테두리)</span>` : "") : "";
   $("ttWarn").innerHTML = "";
+  $("ttStatusTop").innerHTML = $("ttStatus").innerHTML; $("ttStatus").hidden = true;
 }
 function setGridMode(m){
   gridMode = m;
   document.querySelectorAll("[data-gm]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.gm === m)));
   const ov = m === "overview";
-  $("inputTools").hidden = ov; $("ovAllWrap").hidden = !ov; $("ovHint").hidden = !ov;
+  $("inputTools").hidden = ov || !editMode; $("ovAllWrap").hidden = !ov; $("ovHint").hidden = !ov; $("btnEditTt").hidden = ov;
   $("ttScroll").hidden = ov || !teachers.length; $("ovScroll").hidden = !ov;
   closePop(); renderGrid();
 }
@@ -1786,7 +1986,7 @@ $("drop").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === 
 ["dragleave","drop"].forEach(ev => $("drop").addEventListener(ev, () => $("drop").classList.remove("over")));
 $("drop").addEventListener("drop", e => { e.preventDefault(); readRosterFile(e.dataTransfer.files[0]); });
 window.addEventListener("dragover", e => e.preventDefault());
-window.addEventListener("drop", e => { e.preventDefault(); if (view === "stat" && !e.target.closest("#drop") && !e.target.closest("#dropPlan")) readRosterFile(e.dataTransfer.files[0]); });
+window.addEventListener("drop", e => { e.preventDefault(); if (view === "up" && e.dataTransfer.files[0]){ openTtImport(e.dataTransfer.files[0]); return; } if (view === "stat" && !e.target.closest("#drop") && !e.target.closest("#dropPlan")) readRosterFile(e.dataTransfer.files[0]); });
 $("roster").addEventListener("input", () => { work.rosters[subject] = $("roster").value; loadedFile[subject] = ""; showDrop(); curN = curT = 0; markDirty(); scheduleRefresh(); });
 
 
@@ -1956,7 +2156,7 @@ const TT_FULL = { "확통":"확률과 통계","통과1":"통합과학1","통과2
   "독작":"독서와 작문","화언":"화법과 언어","언매":"언어와 매체","화작":"화법과 작문","통과완성":"통합과학 전체 완성반","수플T":"수학 플러스 T" };
 function ttCode(subj){ const s = String(subj).replace(/\s+/g,""); return TT_SHORT[s] || s; }
 function ttFullName(code, raw){
-  const m = /^(국|수|영)\((.+)\)$/.exec(code); if (m) return `${{국:"국어",수:"수학",영:"영어"}[m[1]]} ${m[2]}`;
+  const m = /^(국|수|영)\((.+)\)$/.exec(code); if (m) return m[2];   // 교과 이름은 빼고 반 수준만 (A, B1 …)
   const f = /^자율(F\d*)$/i.exec(code); if (f) return `자율선택 ${f[1].toUpperCase()}`;
   return TT_FULL[code] || raw || code;
 }
@@ -2175,33 +2375,34 @@ const tti = { sheets: [], cur: 0, fileName: "", st: null };
 function ttiState(){ return tti.sheets[tti.cur]; }
 function ttiRender(){
   const st = ttiState(); if (!st) return;
-  if (st.parsed.error){ $("ttiBody").innerHTML = `<p class="hint" style="color:var(--red)">${esc(st.parsed.error)}</p>`; return; }
+  if (st.parsed.error){ $("ttiTitle").textContent = "시간표를 읽지 못했어요"; $("ttiBody").innerHTML = `<p class="hint" style="color:var(--red)">${esc(st.parsed.error)}</p>`; return; }
   const P = st.parsed, R = ttBuild(st); st.result = R;
   const teachers = new Set(); Object.values(R.out).forEach(o => o.hours.forEach((h, hk) => teachers.add(hk.split("\t")[0])));
   const codes = [...new Set(P.assigns.map(a => a.code))];
-  const allBands = [...P.bands, ...P.synth];
-  const usedBand = new Set(P.assigns.map(a => a.band.key));
+  const allBands = [...P.bands, ...P.synth], usedBand = new Set(P.assigns.map(a => a.band.key));
   const totalH = Object.values(R.out).reduce((a, o) => a + [...o.hours.values()].reduce((x, y) => x + y, 0), 0);
-  const bySubj = SUBJECTS.filter(s => R.out[s]).map(s => `${s} ${new Set([...R.out[s].hours.keys()].map(k => k.split("\t")[0])).size}명`).join(" · ");
-  const changed = R.diff.filter(d => d.st !== "같음");
+  const bySubj = SUBJECTS.filter(s => R.out[s]).map(s => `${s} ${new Set([...R.out[s].hours.keys()].map(k => k.split("\t")[0])).size}`).join(" · ");
+  const changed = R.hasOld ? R.diff.filter(d => d.st !== "같음") : [];
+  const todo = [...R.overlaps, ...R.qmMsgs, ...P.issues, ...changed.map(d => `${d.name} 선생님(${d.s}): 과목배정 ${d.a || 0}시간 · 시간표 ${d.b || 0}칸`)];
+  $("ttiTitle").textContent = `${book.cur} · ${st.course} 시간표로 채울까요?`;
   $("ttiTabs").innerHTML = tti.sheets.length > 1 ? tti.sheets.map((s, i) => `<button type="button" data-ttis="${i}" aria-selected="${i === tti.cur}">${esc(s.name)}</button>`).join("") : "";
   $("ttiBody").innerHTML = `
-    <div class="imp-row">
-      ${settings.courses.length > 1 ? `<label>과정<select data-tk="course">${settings.courses.map(c => `<option${c.name === st.course ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>` : ""}
-      <p class="hint" style="align-self:flex-end;margin:0 0 8px"><b style="color:var(--teal-d)">${esc(book.cur)} · ${esc(st.course)}</b>의 배정·시간표가 이 파일 내용으로 바뀌어요. 다른 학원은 그대로예요.</p>
-    </div>
-    <p class="hint" style="margin:-2px 0 10px">${esc(book.cur)}에는 <b style="color:var(--teal-d)">${R.want} 수업</b>만 가져와요. 다른 학원 수업 ${R.skipped}건(${R.skippedT}명)은 건너뛰어요. 반마다 Q/M이 맞는지 아래 '반 구분'에서 확인해 주세요.</p>
-    <div class="status" style="margin:0 0 10px"><span class="chip">선생님 ${teachers.size}명</span><span class="chip plain">수업 블록 ${P.blocks}개 · 반 ${usedBand.size}개 · 과목 ${codes.length}개</span><span class="chip">총 ${totalH}시간</span>${bySubj ? `<span class="chip plain">${esc(bySubj)}</span>` : ""}
-      ${R.overlaps.length ? `<span class="chip warn">선생님 겹침 ${R.overlaps.length}곳</span>` : ""}${R.qmMsgs.length ? `<span class="chip warn">Q↔M 연속 ${R.qmMsgs.length}곳</span>` : ""}${P.issues.length ? `<span class="chip warn">읽지 못한 칸 ${P.issues.length}개</span>` : ""}${R.needSubj.length ? `<span class="chip warn">교과 선택 필요 ${R.needSubj.length}명</span>` : ""}</div>
-    ${R.needSubj.length ? `<div class="imp-sec">교과를 골라 주세요 <span class="hint">자율선택 수업만 있어서 교과를 알 수 없는 선생님이에요</span></div>
-      <div class="imp-names">${R.needSubj.map(n => `<label><b>${esc(n)}</b><select data-tteach="${esc(n)}"><option value="">교과 선택</option>${SUBJECTS.map(s => `<option>${s}</option>`).join("")}</select></label>`).join("")}</div>` : ""}
-    <div class="imp-sec">① 과목배정과 비교 <span class="hint">${R.hasOld ? `'${esc(R.course)}' 과정의 배정 시수와 시간표 칸 수를 비교했어요` : `① 과목배정에 '${esc(R.course)}' 과정이 없어서, 시간표 기준으로 새로 채워요`}</span></div>
-    ${R.hasOld ? (changed.length ? `<div class="mx-wrap" style="max-height:220px"><table class="mx"><thead><tr><th class="tn">선생님</th><th>교과</th><th>① 배정</th><th>시간표</th><th>상태</th></tr></thead><tbody>${changed.map(d => `<tr><td class="tn">${esc(d.name)}</td><td>${esc(d.s)}</td><td>${esc(d.a)}</td><td>${esc(d.b)}</td><td style="color:var(--red);font-weight:700">${esc(d.st)}</td></tr>`).join("")}</tbody></table></div><p class="hint">같은 선생님 ${R.diff.length - changed.length}명은 표에서 뺐어요.</p>` : `<p class="hint" style="color:var(--teal-d)">모든 선생님의 시수가 ① 배정과 같아요.</p>`) : ""}
-    <div class="imp-sec">과목 → 교과 <span class="hint">자동으로 정했어요. 틀리면 고쳐 주세요</span></div>
-    <div class="imp-names tti-codes">${codes.map(c => `<label><b>${esc(c)}</b><input data-tname="${esc(c)}" value="${esc(st.codeName[c] || ttFullName(c, (P.assigns.find(a => a.code === c) || {}).raw))}"><select data-tsubj="${esc(c)}"><option value=""${!st.codeSubj[c] ? " selected" : ""}>${/^자율/.test(c) ? "선생님 교과 따름" : "교과 선택"}</option>${SUBJECTS.map(s => `<option${st.codeSubj[c] === s ? " selected" : ""}>${s}</option>`).join("")}</select></label>`).join("")}</div>
-    <div class="imp-sec">반 구분 <span class="hint">Q = 퀘타 수업, M = 의대관 수업 · 학원별로 가져올 줄과 Q↔M 연속 확인에 써요</span></div>
-    <div class="imp-cols">${allBands.filter(b => usedBand.has(b.key)).map(b => `<div class="ic ${(st.qm[b.key] || b.qm) === "Q" ? "class" : "free"}"><b>${esc(b.key)}</b><small>${b.synthetic ? "여러 반 함께" : "반"}</small><select data-tqm="${esc(b.key)}"><option${(st.qm[b.key] || b.qm) === "Q" ? " selected" : ""}>Q</option><option${(st.qm[b.key] || b.qm) === "M" ? " selected" : ""}>M</option></select></div>`).join("")}</div>
-    ${(R.overlaps.length || R.qmMsgs.length || P.issues.length || P.notes.length) ? `<div class="imp-sec">확인할 점</div><ul class="issues">${[...R.overlaps, ...R.qmMsgs, ...P.issues, ...P.notes].slice(0, 40).map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}`;
+    <div class="tti-sum"><b>선생님 ${teachers.size}명 · ${totalH}시간</b>${bySubj ? `<span>(${esc(bySubj)})</span>` : ""}</div>
+    ${R.needSubj.length || todo.length ? `<div class="tti-todo"><h4>할 일</h4>
+      ${R.needSubj.length ? `<p>교과를 골라 주세요 <small>자율선택 수업만 있어서 교과를 알 수 없어요</small></p><div class="tti-pick">${R.needSubj.map(n => `<label><b>${esc(n)}</b><select data-tteach="${esc(n)}"><option value="">교과</option>${SUBJECTS.map(s => `<option${st.teacherSubj[n] === s ? " selected" : ""}>${s}</option>`).join("")}</select></label>`).join("")}</div>` : ""}
+      ${todo.length ? `<ul>${todo.slice(0, 30).map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
+    </div>` : `<p class="tti-ok">${P.notes.length ? "남은 할 일이 없어요. 아래 안내만 읽고 적용을 누르세요." : "확인할 것이 없어요. 적용을 누르세요."}</p>`}
+    ${P.notes.length ? `<ul class="tti-notes">${P.notes.map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
+    <details class="tti-more"${st.more ? " open" : ""}><summary>자세히 보기 <span>과목 ${codes.length}개 · 반 ${usedBand.size}개 · 다른 학원 수업 ${R.skipped}건은 건너뜀</span></summary>
+      ${settings.courses.length > 1 ? `<div class="imp-row"><label>과정<select data-tk="course">${settings.courses.map(c => `<option${c.name === st.course ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label></div>` : ""}
+      <div class="imp-sec">과목 이름과 교과 <span class="hint">자동으로 정했어요. 이름은 나중에 ③ 설정 → 표기에서도 고칠 수 있어요</span></div>
+      <div class="imp-names tti-codes">${codes.map(c => `<label><b>${esc(c)}</b><input data-tname="${esc(c)}" value="${esc(st.codeName[c] || ttFullName(c, (P.assigns.find(a => a.code === c) || {}).raw))}"><select data-tsubj="${esc(c)}"><option value=""${!st.codeSubj[c] ? " selected" : ""}>${/^자율/.test(c) ? "선생님 교과 따름" : "교과 선택"}</option>${SUBJECTS.map(s => `<option${st.codeSubj[c] === s ? " selected" : ""}>${s}</option>`).join("")}</select></label>`).join("")}</div>
+      <div class="imp-sec">반 구분 <span class="hint">Q = 퀘타 수업, M = 의대관 수업 · ${esc(book.cur)}에는 ${R.want} 줄만 가져와요</span></div>
+      <div class="imp-cols">${allBands.filter(b => usedBand.has(b.key)).map(b => `<div class="ic ${(st.qm[b.key] || b.qm) === "Q" ? "class" : "free"}"><b>${esc(b.key)}</b><small>${b.synthetic ? "여러 반 함께" : "반"}</small><select data-tqm="${esc(b.key)}"><option${(st.qm[b.key] || b.qm) === "Q" ? " selected" : ""}>Q</option><option${(st.qm[b.key] || b.qm) === "M" ? " selected" : ""}>M</option></select></div>`).join("")}</div>
+    </details>`;
+  $("ttiBody").querySelector(".tti-more").addEventListener("toggle", e => { st.more = e.target.open; });
+  $("ttiApply").textContent = R.needSubj.length ? "교과를 골라야 적용돼요" : "적용";
+  $("ttiApply").disabled = !!R.needSubj.length;
 }
 async function openTtImport(file){
   if (!file || !isExcel(file) || !xlsxReady()) return;
@@ -2235,7 +2436,6 @@ $("ttiApply").addEventListener("click", async () => {
   if (R.needSubj.length){ notify("교과를 골라 주세요", [], [`${R.needSubj.join(", ")} 선생님의 교과를 정해야 적용할 수 있어요.`]); return; }
   if (!Object.keys(R.out).length){ notify("적용할 내용이 없어요"); return; }
   const subs = SUBJECTS.filter(s => R.out[s]);
-  if (!(await ask(`${book.cur} · ${R.course} 시간표를 이 파일로 채울까요?`, [`${book.cur} · ${R.course}의 배정·시간표가 이 파일의 ${R.want} 수업으로 바뀝니다 (${subs.join(", ")}).`, "다른 학원은 그대로예요."], "적용"))) return;
   const clash = [];
   if (!settings.courses.some(c => c.name === R.course)) settings.courses.push({ name: R.course, time: "", schedule: "" });
   SUBJECTS.forEach(s => {
@@ -2256,7 +2456,7 @@ $("ttiApply").addEventListener("click", async () => {
   work.ttCheck = { course: R.course, file: tti.fileName, at: new Date().toISOString(), diff: R.hasOld ? R.diff.filter(d => d.st !== "같음") : [], hasOld: R.hasOld, overlaps: [...R.overlaps, ...clash], issues: [...st.parsed.issues, ...st.parsed.notes] };
   $("tti").hidden = true; markDirty(); $("roster").value = work.rosters[subject] || "";
   if (!R.out[subject]) setSubject(subs[0]);
-  renderCommon(); renderPlanEditor(); showDrop(); refresh();
+  renderCommon(); renderPlanEditor(); showDrop(); setView("grid");
   notify("시간표 엑셀로 채웠어요", subs.map(s => `${s}: 선생님 ${new Set([...R.out[s].hours.keys()].map(k => k.split("\t")[0])).size}명 · ${[...R.out[s].hours.values()].reduce((a, b) => a + b, 0)}시간`),
     [...(R.overlaps.length ? [`선생님 겹침 ${R.overlaps.length}곳은 앞의 수업만 넣었어요. 아래 '확인 결과'를 봐 주세요.`] : []), ...(R.hasOld && work.ttCheck.diff.length ? [`① 배정과 시수가 다른 선생님 ${work.ttCheck.diff.length}명이 있어요.`] : [])]);
 });
@@ -2277,7 +2477,22 @@ function renderTtCheck(){
 document.addEventListener("click", e => { if (e.target.id === "ttCheckClose"){ e.preventDefault(); delete work.ttCheck; markDirty(); renderTtCheck(); } });
 
 /* ---------- 교과별 시간표 안내 사항 ---------- */
-function renderTtNote(){ $("cTtNote").value = sub().ttNote || ""; $("ttNoteTitle").textContent = `${subject} 시간표 하단 안내 사항`; $("ttNoteMeta").textContent = `${subject} 선생님 시간표에만 들어가요`; }
+function ttView(){ const v = settings.ttView ||= {}; if (!v.order) v.order = "ban"; if (v.showBan == null) v.showBan = true; if (v.showHours == null) v.showHours = true; return v; }
+function defaultName(i){ return i.src === "tt" ? ttFullName(i.code, i.name) : i.code; }
+function renderTtView(){
+  const v = ttView();
+  document.querySelectorAll("[data-tvorder]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tvorder === v.order)));
+  document.querySelectorAll("[data-tvopt]").forEach(c => { c.checked = !!v[c.dataset.tvopt]; });
+  const items = sub().items, multi = settings.courses.length > 1;
+  $("ttViewMeta").textContent = `${subject} 과목 ${items.length}개 · ${v.order === "ban" ? "반 먼저" : "과목 먼저"}`;
+  $("ttViewNames").innerHTML = items.length ? items.map((i, k) => `<label><b>${esc(i.code)}</b><input data-tvname="${k}" value="${esc(i.name || "")}" placeholder="${esc(ttFullName(i.code, ""))}" aria-label="${esc(i.code)} 표시 이름">${multi ? `<small>${esc(i.course)}</small>` : ""}</label>`).join("")
+    : `<p class="hint" style="margin:0">${esc(subject)}에는 아직 과목이 없어요.</p>`;
+}
+document.querySelectorAll("[data-tvorder]").forEach(b => b.addEventListener("click", () => { ttView().order = b.dataset.tvorder; markDirty(); renderTtView(); refresh(); }));
+document.querySelectorAll("[data-tvopt]").forEach(c => c.addEventListener("change", () => { ttView()[c.dataset.tvopt] = c.checked; markDirty(); renderTtView(); refresh(); }));
+$("ttViewNames").addEventListener("input", e => { const k = e.target.dataset.tvname; if (k == null) return; const it = sub().items[+k]; if (!it) return; it.name = e.target.value; markDirty(); scheduleRefresh(); });
+$("ttViewNames").addEventListener("change", e => { const k = e.target.dataset.tvname; if (k == null) return; const it = sub().items[+k]; if (!it) return; it.name = e.target.value.trim() || ttFullName(it.code, ""); e.target.value = it.name; markDirty(); renderPlanEditor(); refresh(); });
+function renderTtNote(){ renderTtView(); $("cTtNote").value = sub().ttNote || ""; $("ttNoteTitle").textContent = `${subject} 안내 · 시간표 아래`; $("ttNoteMeta").textContent = `${subject} 선생님 시간표에만 들어가요`; }
 $("cTtNote").addEventListener("input", e => { sub().ttNote = e.target.value; markDirty(); scheduleRefresh(); });
 
 /* ---------- 새로 고침 ---------- */
@@ -2290,10 +2505,14 @@ function refreshSide(){
 }
 function refresh(){
   teachers = parseRoster().list; refreshSide();
+  if (view === "up") renderUp();
   if (view === "notice") renderStage("notice");
   if (view === "stat") renderStat();
   if (view === "grid") renderGrid();
   if (view === "tt") renderStage("tt");
+  if (view === "notice" || view === "tt") renderDocList();
+  if (!$("drawer").hidden){ const ae = document.activeElement; if (!ae || !ae.closest("#ttViewNames")) renderTtView(); }
+  if (typeof renderUp === "function" && view !== "up") { const st = wsStats(book.ws[book.cur]); document.querySelector('.stepv[data-v="up"]').classList.toggle("done", st.teachers > 0); document.querySelector('.stepv[data-v="grid"]').classList.toggle("done", st.cells > 0); }
 }
 
 /* ---------- 교과 탭 · 단계 ---------- */
@@ -2304,11 +2523,100 @@ function setSubject(s){
   renderTabs(); renderPlanEditor(); renderTtNote(); showDrop(); refresh();
 }
 $("tabs").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (b) setSubject(b.dataset.s); });
-document.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => {
-  view = b.dataset.v; document.querySelectorAll("[data-v]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
-  $("vNotice").hidden = view !== "notice"; $("vStat").hidden = view !== "stat"; $("vGrid").hidden = view !== "grid"; $("vTT").hidden = view !== "tt";
-  closePop(); $("cedit").hidden = true; refresh();
-}));
+/* ---------- 간단 흐름: ① 시간표 올리기 · ② 확인하기 · ③ 안내문 만들기 (+ 고급: 과목배정표) ---------- */
+let docKind = "tt", editMode = false;
+function closeMenus(except){ [["moreMenu","btnMore"],["pdfMenu","btnPdf"]].forEach(([m, b]) => { if (m === except) return; $(m).hidden = true; $(b).setAttribute("aria-expanded", "false"); }); }
+function setView(v){
+  if (v === "doc") v = docKind;
+  view = v;
+  const isDoc = v === "notice" || v === "tt";
+  $("vUp").hidden = v !== "up"; $("vStat").hidden = v !== "stat"; $("vGrid").hidden = v !== "grid"; $("vDoc").hidden = !isDoc;
+  $("vNotice").hidden = true; $("vTT").hidden = true;
+  if ($("docN")) $("docN").hidden = v !== "notice"; if ($("docT")) $("docT").hidden = v !== "tt";
+  const stepOf = { up: "up", grid: "grid", notice: "doc", tt: "doc", stat: "" }[v];
+  document.querySelectorAll(".stepv").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === stepOf)));
+  $("tabs").hidden = v === "up";
+  document.querySelectorAll("[data-doc]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.doc === docKind)));
+  document.querySelectorAll("#pdfMenu [data-pdf]").forEach(b => { b.hidden = b.dataset.pdf !== docKind; });
+  if (!isDoc) closeDrawer(true);
+  closePop(); $("cedit").hidden = true; closeMenus(); refresh();
+  window.scrollTo(0, 0);
+}
+document.addEventListener("click", e => {
+  const v = e.target.closest("[data-v]"); if (v){ setView(v.dataset.v); return; }
+  const dk = e.target.closest("[data-doc]"); if (dk){ docKind = dk.dataset.doc; setView("doc"); return; }
+  const adv = e.target.closest("[data-adv]");
+  if (adv){ closeMenus(); setView("stat"); const k = adv.dataset.adv;
+    if (k !== "stat"){ $("uplPanel").open = true; const el = $(k === "legacy" ? "dropLegacy" : "dropPlan"); setTimeout(() => { el.scrollIntoView({ block: "center", behavior: "smooth" }); el.focus(); }, 50); }
+    return; }
+  if (e.target.closest("#btnMore")){ const m = $("moreMenu"), open = m.hidden; closeMenus(); m.hidden = !open; $("btnMore").setAttribute("aria-expanded", String(open)); return; }
+  if (e.target.closest("#btnPdf")){ const m = $("pdfMenu"), open = m.hidden; closeMenus(); m.hidden = !open; $("btnPdf").setAttribute("aria-expanded", String(open)); return; }
+  if (e.target.closest("#pdfMenu")) return;   // PDF 만드는 동안 진행 상황이 보이도록 메뉴는 열어 둔다
+  if (e.target.closest("#btnSave, #btnLoad, #btnClearAuto")){ closeMenus(); return; }
+  if (!e.target.closest(".menu")) closeMenus();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape"){ closeMenus(); if (!$("drawer").hidden && $("cpick").hidden && $("modal").hidden) closeDrawer(); } });
+function openDrawer(){ $("drawer").hidden = false; document.body.classList.add("drawer-on"); renderTtView(); refresh(); }
+function closeDrawer(silent){ if ($("drawer").hidden) return; $("drawer").hidden = true; document.body.classList.remove("drawer-on"); if (!silent) refresh(); }
+$("btnSettings").addEventListener("click", () => { $("drawer").hidden ? openDrawer() : closeDrawer(); });
+$("drawerClose").addEventListener("click", () => closeDrawer());
+// ② 확인하기: 보기 전용, '고치기'를 눌러야 칸 편집 도구가 나온다
+function setEditMode(on){
+  editMode = on; $("vGrid").classList.toggle("editing", on); $("inputTools").hidden = !on || gridMode === "overview";
+  $("btnEditTt").setAttribute("aria-pressed", String(on)); $("btnEditTt").textContent = on ? "✓ 고치기 끝" : "✎ 고치기";
+  $("btnEditTt").classList.toggle("primary", on);
+}
+$("btnEditTt").addEventListener("click", () => setEditMode(!editMode));
+// ① 시간표 올리기
+function renderUp(){
+  const a = acad(); $("upAcad").textContent = `${a.key}에는 ${a.qm} 수업`;
+  const c = work.ttCheck, st = wsStats(book.ws[book.cur]);
+  document.querySelector('.stepv[data-v="up"]').classList.toggle("done", st.teachers > 0);
+  document.querySelector('.stepv[data-v="grid"]').classList.toggle("done", st.cells > 0);
+  const lf = $("lastFile");
+  if (!c && !st.teachers){ lf.hidden = true; lf.innerHTML = ""; return; }
+  const n = c ? (c.overlaps || []).length + (c.issues || []).length + (c.diff || []).length : 0;
+  lf.hidden = false;
+  lf.innerHTML = `<span class="lf-ic">${c ? "XLS" : "직접"}</span><div style="min-width:0"><b>${esc(c ? (c.file || "시간표 엑셀") : "직접 입력한 배정")}</b>
+    <small>${c && c.at ? esc(fmtAt(c.at)) + " 올림 · " : ""}선생님 ${st.teachers}명 · 배정 ${st.lines}건 · 시간표 ${st.cells}칸${n ? ` · <span class="warnt">확인할 점 ${n}건</span>` : ""}</small></div>
+    <span class="sp"></span><label class="btn small" for="fileTt">다시 올리기</label><button type="button" class="btn small primary" data-v="grid">확인하러 가기 ›</button>`;
+}
+["dragenter","dragover"].forEach(ev => $("dropTt").addEventListener(ev, e => { e.preventDefault(); $("dropTt").classList.add("over"); }));
+["dragleave","drop"].forEach(ev => $("dropTt").addEventListener(ev, () => $("dropTt").classList.remove("over")));
+$("dropTt").addEventListener("drop", e => { e.preventDefault(); e.stopPropagation(); if (e.dataTransfer.files[0]) openTtImport(e.dataTransfer.files[0]); });
+$("dropTt").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); $("fileTt").click(); } });
+// ③ 안내문 만들기: 왼쪽 선생님 목록
+function renderDocList(){
+  if ($("vDoc").hidden) return;
+  const q = norm($("docSearch").value), isN = view === "notice", cur = isN ? curN : curT;
+  $("docList").innerHTML = teachers.map((t, i) => ({ t, i })).filter(x => !q || norm(x.t.name).includes(q)).map(({ t, i }) => {
+    const h = t.items.reduce((a, x) => a + (Number(x.hours) || 0), 0);
+    const warn = isN ? t.issues.length : t.items.filter(x => countOf(t, unitKey(x)) !== x.hours).length;
+    return `<button type="button" class="dl${i === cur ? " on" : ""}" data-ti="${i}"><span>${esc(t.name)}</span><small class="${warn ? "w" : ""}">${warn ? "확인 " + warn : h + "시간"}</small></button>`;
+  }).join("") || `<p class="hint" style="margin:6px 4px">${teachers.length ? "찾는 선생님이 없어요." : "아직 선생님이 없어요."}</p>`;
+}
+$("docSearch").addEventListener("input", renderDocList);
+$("docList").addEventListener("click", e => { const b = e.target.closest("[data-ti]"); if (!b) return; curN = curT = +b.dataset.ti; renderStage(view === "notice" ? "notice" : "tt"); });
+// 설정 서랍과 안내문 미리보기 자리로 기존 패널 옮기기 (기능·저장은 그대로)
+function buildShell(){
+  const st = $("docStage");
+  const nStage = $("vNotice").querySelector("section.stage"); nStage.id = "docN"; st.append(nStage);
+  const tStage = document.createElement("section"); tStage.className = "stage"; tStage.id = "docT"; tStage.hidden = true;
+  const ttTopP0 = $("cTtTop").closest("details"); ttTopP0.id = "ttTopPanel";
+  const ttNoteP0 = $("ttNotePanel"), notes = document.createElement("div"); notes.className = "tt-notes"; notes.append(ttTopP0, ttNoteP0);
+  [ttTopP0, ttNoteP0].forEach(d => { d.open = true; d.querySelector("summary").addEventListener("click", e => e.preventDefault()); });
+  ["barT","actT"].forEach(id => tStage.append($(id))); tStage.append(notes); ["wrapT","emptyT"].forEach(id => tStage.append($(id))); st.append(tStage);
+  const side = $("vNotice").querySelector("section.side"), panels = [...side.querySelectorAll(":scope > .step > details.panel")];
+  const commonP = panels.find(d => d.querySelector("#cTitle")), periodP = panels.find(d => d.querySelector("#periodRows"));
+  const body = $("drawerBody");
+  const group = (title, nodes) => { const h = document.createElement("div"); h.className = "dgroup"; h.textContent = title; body.append(h); nodes.filter(Boolean).forEach(n => body.append(n)); };
+  group("안내 문구", [commonP]);
+  group("표기", [$("ttViewPanel")]);
+  group("교시 시각", [periodP, $("tpPanel")]);
+  group("편성표 · 배정 명단 (고급)", [$("planPanel"), $("manualPanel"), $("status"), $("issues")]);
+  [commonP].forEach(d => d && (d.open = false));
+}
+buildShell();
 window.addEventListener("resize", () => { clearTimeout(window._rz); window._rz = setTimeout(() => { if (view !== "grid") refresh(); }, 120); });
 
 /* ---------- 작업 내용 적용 (작업 파일 · 이 PC 자동 저장 공용) ---------- */
@@ -2337,16 +2645,18 @@ function normalizeV3(raw){
     Object.entries(tt).forEach(([n, m]) => { if (m && typeof m === "object") w.timetable[s][n] = Object.fromEntries(Object.entries(m).filter(([k,v]) => /^[월화수목금토]-\d{1,2}$/.test(k) && typeof v === "string").map(([k,v]) => [k, v.split("|").length === 2 ? v.replace("|", "||") : v])); });
     Object.entries(bl).forEach(([n, arr]) => { if (Array.isArray(arr)) w.blocked[s][n] = arr.filter(k => /^[월화수목금토]-\d{1,2}$/.test(k)); });
   });
+  if (rw.tPeriods && typeof rw.tPeriods === "object") w.tPeriods = Object.fromEntries(Object.entries(rw.tPeriods).filter(([n, a]) => Array.isArray(a)).map(([n, a]) => [n, Array.from({ length: NP }, (_, i) => ({ start: String((a[i] || {}).start || ""), end: String((a[i] || {}).end || "") }))]));
   if (rw.ttCheck && typeof rw.ttCheck === "object") w.ttCheck = { course: String(rw.ttCheck.course || ""), file: String(rw.ttCheck.file || ""), at: String(rw.ttCheck.at || ""), hasOld: !!rw.ttCheck.hasOld,
     diff: (rw.ttCheck.diff || []).filter(d => d && typeof d === "object").map(d => ({ s: String(d.s), name: String(d.name), a: String(d.a ?? ""), b: String(d.b ?? ""), st: String(d.st) })),
     overlaps: (rw.ttCheck.overlaps || []).map(String), issues: (rw.ttCheck.issues || []).map(String) };
   if (data.ui && typeof data.ui === "object") next.ui = { statView: data.ui.statView === "group" ? "group" : "teacher" };
+  if (data.ttView && typeof data.ttView === "object") next.ttView = { order: data.ttView.order === "subj" ? "subj" : "ban", showBan: data.ttView.showBan !== false, showHours: data.ttView.showHours !== false };
   return { s: next, w, migrated };
 }
 
 
 /* ---------- 학원별 작업 공간 (퀘타 / 의대관) ---------- */
-// 학원마다 편성·배정·시간표·문구를 통째로 따로 둔다. 한 학원 안에는 과정이 여러 개(윈터스쿨 + 시즌제로) 함께 있을 수 있다.
+// 학원마다 편성·배정·시간표·문구를 통째로 따로 둔다. 과정은 '겨울학기' 하나로 쓴다.
 // settings / work 는 지금 고른 학원의 것을 가리킨다.
 function courseMatch(list, input){ const n = norm(input); if (!n) return null; return list.find(c => norm(c.name) === n) || list.find(c => norm(c.name).includes(n) || n.includes(norm(c.name))) || null; }
 function renameCourseIn(s, w, oldName, newName){
@@ -2391,6 +2701,24 @@ function switchTo(name){
   $("roster").value = work.rosters[subject] || ""; closePop(); $("cedit").hidden = true;
   renderCourseChip(); renderCommon(); renderPlanEditor(); renderTtNote(); showDrop(); showPlanDrop(); refresh();
 }
+// 예전 버전에서 저장된 '시즌제로'·'윈터스쿨' 과정은 '겨울학기' 하나로 합친다
+const WINTER = "겨울학기", OLD_WINTER = /시즌\s*(제로|zero|z)|윈터/i;
+function tidyTtNames(s){ SUBJECTS.forEach(x => s.subjects[x].items.forEach(i => { if (i.src !== "tt") return; const m = /^(국어|수학|영어)\s+([A-Za-z]\d*)$/.exec(i.name || ""); if (m) i.name = m[2]; })); }
+function mergeToWinter(s, w){
+  tidyTtNames(s);
+  const olds = s.courses.filter(c => c.name !== WINTER && OLD_WINTER.test(c.name)); if (!olds.length) return false;
+  const base = s.courses.find(c => c.name === WINTER) || { name: WINTER, time: "", schedule: "" };
+  olds.forEach(c => { if (!base.time && c.time) base.time = c.time; if (c.schedule) base.schedule = [base.schedule, c.schedule].filter(Boolean).join("\n"); renameCourseIn(s, w, c.name, WINTER); });
+  const seenC = new Set(); s.courses = s.courses.filter(c => { if (c.name === WINTER){ if (seenC.has(WINTER)) return false; seenC.add(WINTER); Object.assign(c, base); } return true; });
+  if (!s.courses.some(c => c.name === WINTER)) s.courses.unshift(base);
+  SUBJECTS.forEach(x => {   // 합치면서 같은 과목·반이 두 번 생기면 하나로
+    const sj = s.subjects[x], si = new Set(), sb = new Set();
+    sj.items = sj.items.filter(i => { const k = i.course + "|" + norm(i.code); if (si.has(k)) return false; si.add(k); return true; });
+    sj.bans = sj.bans.filter(b => { const k = b.course + "|" + norm(banLabel(b)); if (sb.has(k)) return false; sb.add(k); return true; });
+    const seenL = new Set(); w.rosters[x] = (w.rosters[x] || "").split("\n").filter(l => { const k = splitLine(l).slice(0, 4).map(norm).join("|"); if (!l.trim() || seenL.has(k)) return !!l.trim() && !seenL.has(k); seenL.add(k); return true; }).join("\n");
+  });
+  return true;
+}
 // 학원 두 개가 든 파일이면 통째로, 예전 파일(학원 구분 없음)이면 지금 학원 자리에 넣는다. 돌려주는 값: { migrated, whole }
 function applyData(raw){
   const isBook = raw && raw.book && raw.book.ws && typeof raw.book.ws === "object";
@@ -2399,13 +2727,14 @@ function applyData(raw){
     freshBook();
     ACADEMIES.forEach(a => { const ws = raw.book.ws[a.key]; if (!ws) return; const n = normalizeV3(ws); migrated = migrated || n.migrated;
       const names = n.s.courses.map(c => c.name).join(","), empty = SUBJECTS.every(x => !n.s.subjects[x].items.length && !n.s.subjects[x].bans.length && !(n.w.rosters[x] || "").trim());
-      if (names === "윈터스쿨,시즌제로" && empty) n.s.courses = [{ name: "겨울학기", time: "", schedule: "" }];
+      if (names === "윈터스쿨,시즌제로" && empty) n.s.courses = [{ name: WINTER, time: "", schedule: "" }];
+      mergeToWinter(n.s, n.w);
       book.ws[a.key] = { settings: n.s, work: n.w, at: String(ws.at || "") }; });
     switchTo(book.ws[raw.book.cur] ? String(raw.book.cur) : prevCur);
     return { migrated, whole: true };
   }
   const src = isBook ? (raw.book.ws[raw.book.cur] || Object.values(raw.book.ws)[0]) : raw;
-  const n = normalizeV3(src);
+  const n = normalizeV3(src); mergeToWinter(n.s, n.w);
   book.ws[book.cur] = { settings: n.s, work: n.w, at: String((src && src.at) || raw.savedAt || "") };
   switchTo(book.cur);
   return { migrated: n.migrated, whole: false };
@@ -2546,7 +2875,7 @@ document.addEventListener("keydown", e => { if ($("modal").hidden) return; if (e
 initBook();
 loadAutoSave();
 renderCourseChip();
-setTimeout(openPicker, 0);
+setTimeout(() => { setView("up"); openPicker(); }, 0);
 renderTabs(); renderCommon(); renderPlanEditor(); renderTtNote(); showDrop(); showPlanDrop(); refresh(); icons();
 
 </script>

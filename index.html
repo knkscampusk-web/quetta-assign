@@ -110,6 +110,11 @@ textarea.mono{font-size:13px}
 .drop.loaded strong{color:var(--teal-d)}
 .drop.small-drop{min-height:72px;padding:10px;margin-bottom:12px}
 details.upl{margin-bottom:16px}
+.meal-ed{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.meal-ed .me-h{display:flex;gap:8px;align-items:baseline;margin-bottom:6px;font-size:13px}
+.me-row{display:grid;grid-template-columns:92px 1fr 64px 64px 28px;gap:6px;margin-bottom:6px}
+.me-row input,.me-row select{height:30px;border:1px solid var(--line-2);border-radius:6px;padding:0 6px;min-width:0;font-size:13px}
+.me-row .del{border:0;background:none;color:var(--muted);cursor:pointer}
 #docStage .page [data-edk]{cursor:pointer}
 #docStage .page [data-edk]:hover{outline:2px dashed #00B2BE;outline-offset:2px}
 .name-ed{position:fixed;z-index:80;width:300px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(40,30,20,.18);padding:14px 16px}
@@ -614,6 +619,11 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 .page table.week td.p b{display:block;font-size:13.5px;line-height:1.2}
 .page table.week td.p span{display:block;font-size:11px;color:#5E5E60;line-height:1.2;margin-top:1px}
 .page table.week td.on{color:#fff;font-weight:500}
+.page table.week tr.meal td{height:26px;background:#FBF3E4}
+.page table.week tr.meal td.p{background:#F5E6CC;border-left-color:#D9A44A}
+.page table.week tr.meal td.p b{font-size:12px}
+.page table.week tr.meal td.p span{font-size:10px}
+.page table.week td.on .tm{display:block;margin-top:3px;font-size:11.5px;font-weight:700;opacity:.92}
 .page table.week td.on b{display:block;font-size:14px;font-weight:800;line-height:1.3}
 .page .tthead{display:flex;gap:20px;align-items:flex-end;justify-content:space-between}
 .page .ttleft{min-width:0;flex:1}
@@ -712,6 +722,10 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
         <div class="panel-body">
           <p class="hint" style="margin:0 0 8px">지금은 임시값이에요. 실제 시각으로 고쳐 주세요. 시간표 안내에 그대로 표시됩니다.</p>
           <div class="period-grid" id="periodRows"></div>
+          <div class="meal-ed"><div class="me-h"><b>식사 줄</b><span class="hint" id="mealMeta" style="margin:0"></span></div>
+            <div id="mealRows"></div>
+            <div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="btn small" id="mealAdd">+ 줄 추가</button><button type="button" class="btn small" id="mealAuto">교시 사이 빈 시간으로 자동</button></div>
+          </div>
         </div>
       </details>
     </div>
@@ -778,8 +792,9 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
   <h4>이름 고치기</h4>
   <label id="neBanRow">반 이름<input class="t" id="neBan"><small id="neBanHint"></small></label>
   <label>과목 이름<input class="t" id="neSubj"><small id="neSubjHint"></small></label>
-  <p class="ne-warn">같은 반·과목이 나오는 모든 선생님 안내문에 함께 바뀌어요.</p>
-  <div class="ne-foot"><button type="button" class="btn small" id="neReset">자동 이름으로</button><span class="sp"></span><button type="button" class="btn small" id="neCancel">취소</button><button type="button" class="btn small primary" id="neOk">적용</button></div>
+  <label id="neTimeRow">실제 시각<input class="t" id="neTime" placeholder="예) 08:30~12:00"><small id="neTimeHint"></small></label>
+  <p class="ne-warn">이름은 같은 반·과목이 나오는 모든 선생님 안내문에 함께 바뀌어요.</p>
+  <div class="ne-foot"><button type="button" class="btn small" id="neReset">자동으로 되돌리기</button><span class="sp"></span><button type="button" class="btn small" id="neCancel">취소</button><button type="button" class="btn small primary" id="neOk">적용</button></div>
 </div>
 <aside class="drawer" id="drawer" hidden aria-label="설정">
   <div class="dh"><h3>설정</h3><button type="button" class="cp-x" id="drawerClose" aria-label="설정 닫기">✕</button></div>
@@ -1165,7 +1180,9 @@ function ttHTML(t){
   const chips = t.items.map(x => `<span data-edc="${esc(x.course)}" data-edb="${esc(x.ban || "")}" data-edk="${esc(x.code)}"><i style="background:${colorOf(t,unitKey(x))}"></i>${esc(unitText(x))}${V.showBan ? (x.ban ? `<small class="cb">${esc(banShow(x.ban))}</small>` : (x.kind === "free" ? `<small class="cb">자율선택</small>` : "")) : ""}${V.showHours ? `<em>주 ${esc(x.hours)}시간</em>` : ""}</span>`).join("")
     || `<span style="border-color:#C0392B;color:#C0392B">배정된 수업이 없어요</span>`;
   const skip = new Set(); const span = {};
-  DAYS.forEach((d, di) => { for (let p=0; p<NP; p++){ const k = slotKey(di,p), v = tt[k]; if (!v || skip.has(k)) continue; let n = 1; while (p+n < NP && tt[slotKey(di,p+n)] === v){ skip.add(slotKey(di,p+n)); n++; } span[k] = n; } });
+  const meals = mealsOf().filter(m => m.after >= 1 && m.after < NP), mealAt = new Set(meals.map(m => m.after));
+  const ST = sub().slotTimes || {};
+  DAYS.forEach((d, di) => { for (let p=0; p<NP; p++){ const k = slotKey(di,p), v = tt[k]; if (!v || skip.has(k)) continue; let n = 1; while (p+n < NP && !mealAt.has(p+n) && tt[slotKey(di,p+n)] === v){ skip.add(slotKey(di,p+n)); n++; } span[k] = n; } });
   let body = "";
   for (let p=0; p<NP; p++){
     const per = periodsFor(t.name)[p] || {}, time = per.start && per.end ? `${per.start}~${per.end}` : "";
@@ -1175,9 +1192,11 @@ function ttHTML(t){
       const v = tt[k]; if (!v){ body += "<td></td>"; return; }
       const x = byKey[v], [, ban, code] = v.split("|"), subj = unitText(x, code), place = banShow(ban) || (x && x.kind === "free" ? "자율선택" : "");
       const top = !V.showBan || !place ? subj : V.order === "ban" ? place : subj, sub2 = !V.showBan || !place ? "" : V.order === "ban" ? subj : place;
-      body += `<td class="on" rowspan="${span[k]}" style="background:${colorOf(t,v)}" data-edc="${esc(v.split("|")[0])}" data-edb="${esc(ban)}" data-edk="${esc(code)}"><b>${esc(top)}</b>${sub2 ? `<b>${esc(sub2)}</b>` : ""}</td>`;
+      const tk = slotTimeKey(ban, code, p, span[k]), real = ST[tk];
+      body += `<td class="on${real ? " real" : ""}" data-edt="${esc(tk)}" data-edn="${esc(`${d} ${p+1}${span[k] > 1 ? "~" + (p + span[k]) : ""}교시`)}" rowspan="${span[k]}" style="background:${colorOf(t,v)}" data-edc="${esc(v.split("|")[0])}" data-edb="${esc(ban)}" data-edk="${esc(code)}"><b>${esc(top)}</b>${sub2 ? `<b>${esc(sub2)}</b>` : ""}${real ? `<span class="tm">${esc(real)}</span>` : ""}</td>`;
     });
     body += "</tr>";
+    meals.filter(m => m.after === p + 1).forEach(m => { body += `<tr class="meal"><td class="p"><b>${esc(m.label)}</b>${m.start || m.end ? `<span>${esc(m.start)}~${esc(m.end)}</span>` : ""}</td>${DAYS.map(() => "<td></td>").join("")}</tr>`; });
   }
   const notes = lines(sub().ttNote), tops = lines(c.ttTop);
   return `<div class="page${notes.length ? " withnote" : ""}"><div class="in">
@@ -1194,6 +1213,13 @@ function ttHTML(t){
 
 /* ---------- 미리보기 (안내문 · 시간표 안내) ---------- */
 // 선생님별 교시 시각: 비워 둔 칸은 학원 기본 교시 시각을 쓴다
+// 식사 줄: 직접 정한 게 없으면 교시 사이 30분 이상 빈 곳을 점심·저녁으로 자동
+function slotTimeKey(ban, code, p, n){ return `${ban || "자율:" + code}|${p+1}-${p+n}`; }
+function toMin(s){ const m = String(s || "").match(/(\d{1,2})\s*:\s*(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; }
+function autoMeals(){ const out = [], P = settings.periods, names = ["점심식사", "저녁식사", "야간 휴식"];
+  for (let i = 0; i < P.length - 1; i++){ const a = toMin(P[i].end), b = toMin(P[i+1].start); if (a != null && b != null && b - a >= 30) out.push({ after: i + 1, label: names[out.length] || "휴식", start: P[i].end, end: P[i+1].start }); }
+  return out; }
+function mealsOf(){ return Array.isArray(settings.meals) ? settings.meals : autoMeals(); }
 function periodsFor(name){ const o = (work.tPeriods || {})[name] || []; return settings.periods.map((b, i) => ({ start: (o[i] && o[i].start) || b.start, end: (o[i] && o[i].end) || b.end, custom: !!(o[i] && (o[i].start || o[i].end)) })); }
 function renderTpMeta(){
   const list = Object.keys(work.tPeriods || {}).filter(n => (work.tPeriods[n] || []).some(x => x && (x.start || x.end)));
@@ -1753,9 +1779,19 @@ function renderCommon(){
       <button class="del" type="button" data-cdel="${i}" aria-label="과정 삭제">✕</button></div>
     <textarea data-ck="schedule" aria-label="${esc(c.name)} 일정" placeholder="${esc(c.name)} 일정 (한 줄에 하나씩)">${esc(c.schedule||"")}</textarea></div>`).join("");
   $("periodRows").innerHTML = settings.periods.map((p,i) => `<span>${i+1}교시</span><input data-pi="${i}" data-pk="start" value="${esc(p.start)}" aria-label="${i+1}교시 시작" placeholder="시작"><input data-pi="${i}" data-pk="end" value="${esc(p.end)}" aria-label="${i+1}교시 끝" placeholder="끝">`).join("");
+  renderMeals();
 }
 document.querySelectorAll("[data-common]").forEach(el => el.addEventListener("input", () => { settings.common[el.dataset.common] = el.value; markDirty(); scheduleRefresh(); }));
-$("periodRows").addEventListener("input", e => { const i = e.target.dataset.pi; if (i == null) return; settings.periods[+i][e.target.dataset.pk] = e.target.value.trim(); markDirty(); scheduleRefresh(); });
+function renderMeals(){ const auto = !Array.isArray(settings.meals), M = mealsOf();
+  $("mealMeta").textContent = auto ? "자동 · 교시 사이 30분 이상 빈 곳" : "직접 정함";
+  $("mealRows").innerHTML = M.length ? M.map((m, i) => `<div class="me-row"><select data-mi="${i}" data-mk="after" aria-label="몇 교시 뒤">${Array.from({ length: NP - 1 }, (_, k) => `<option value="${k+1}"${m.after === k+1 ? " selected" : ""}>${k+1}교시 뒤</option>`).join("")}</select><input data-mi="${i}" data-mk="label" value="${esc(m.label)}" aria-label="이름"><input data-mi="${i}" data-mk="start" value="${esc(m.start)}" placeholder="시작" aria-label="시작"><input data-mi="${i}" data-mk="end" value="${esc(m.end)}" placeholder="끝" aria-label="끝"><button type="button" class="del" data-mdel="${i}" aria-label="삭제">✕</button></div>`).join("") : `<p class="hint" style="margin:4px 0 0">식사 줄이 없어요.</p>`; }
+function ownMeals(){ if (!Array.isArray(settings.meals)) settings.meals = autoMeals().map(m => ({ ...m })); return settings.meals; }
+$("mealRows").addEventListener("input", e => { const i = e.target.dataset.mi; if (i == null) return; const M = ownMeals(), k = e.target.dataset.mk; M[+i][k] = k === "after" ? +e.target.value : e.target.value.trim(); $("mealMeta").textContent = "직접 정함"; markDirty(); scheduleRefresh(); });
+$("mealRows").addEventListener("change", e => { if (e.target.dataset.mk === "after"){ ownMeals()[+e.target.dataset.mi].after = +e.target.value; markDirty(); refresh(); } });
+$("mealRows").addEventListener("click", e => { const b = e.target.closest("[data-mdel]"); if (!b) return; ownMeals().splice(+b.dataset.mdel, 1); markDirty(); renderMeals(); refresh(); });
+$("mealAdd").addEventListener("click", () => { ownMeals().push({ after: 4, label: "점심식사", start: "", end: "" }); markDirty(); renderMeals(); refresh(); });
+$("mealAuto").addEventListener("click", () => { delete settings.meals; markDirty(); renderMeals(); refresh(); });
+$("periodRows").addEventListener("input", e => { const i = e.target.dataset.pi; if (i == null) return; settings.periods[+i][e.target.dataset.pk] = e.target.value.trim(); if (!Array.isArray(settings.meals)) renderMeals(); markDirty(); scheduleRefresh(); });
 $("courseRows").addEventListener("focusin", e => { if (e.target.dataset.ck === "name") e.target.dataset.old = e.target.value; });
 $("courseRows").addEventListener("input", e => { const k = e.target.dataset.ck; if (!k || k === "name") return; settings.courses[+e.target.closest("[data-ci]").dataset.ci][k] = e.target.value; markDirty(); scheduleRefresh(); });
 $("courseRows").addEventListener("change", e => {
@@ -2523,7 +2559,9 @@ let neCtx = null;
 function edItem(course, code){ return sub().items.find(i => i.code === code && (!course || i.course === course)); }
 function openNameEd(el){
   const course = el.dataset.edc, ban = el.dataset.edb, code = el.dataset.edk, it = edItem(course, code);
-  neCtx = { course, ban, code };
+  neCtx = { course, ban, code, tk: el.dataset.edt || "" };
+  $("neTimeRow").hidden = !neCtx.tk;
+  if (neCtx.tk){ $("neTime").value = (sub().slotTimes || {})[neCtx.tk] || ""; $("neTimeHint").textContent = `${el.dataset.edn} · 비워 두면 왼쪽 교시 시각만 보여요. ${subject} 안에서 같은 반·같은 교시 칸에 모두 적용돼요.`; }
   $("neBanRow").hidden = !ban;
   if (ban){ $("neBan").value = banShow(ban); $("neBanHint").textContent = `원래 이름: ${ban}`; }
   $("neSubj").value = it ? (it.name || it.code) : code; $("neSubjHint").textContent = `과목 코드: ${code}`; $("neSubj").disabled = !it;
@@ -2537,8 +2575,9 @@ function closeNameEd(){ $("nameEd").hidden = true; neCtx = null; }
 function applyNameEd(reset){
   if (!neCtx) return; const { course, ban, code } = neCtx, n = ttView().banNames ||= {}, it = edItem(course, code);
   if (ban){ const v = reset ? "" : $("neBan").value.trim(); if (v && v !== banAuto(ban)) n[ban] = v; else delete n[ban]; }
+  if (neCtx.tk){ const st = sub().slotTimes ||= {}, v = reset ? "" : $("neTime").value.trim().replace(/\s*[~\-–]\s*/, "~"); if (v) st[neCtx.tk] = v; else delete st[neCtx.tk]; }
   if (it){ const v = reset ? "" : $("neSubj").value.trim(); it.name = v || (it.src === "tt" ? ttFullName(it.code, "") : it.name); }
-  closeNameEd(); markDirty(); renderTtView(); renderPlanEditor(); refresh(); toast("이름을 바꿨어요. 같은 반·과목이 나오는 안내문에 모두 반영돼요.");
+  closeNameEd(); markDirty(); renderTtView(); renderPlanEditor(); refresh(); toast(reset ? "자동 이름·교시 시각으로 되돌렸어요." : "바꿨어요. 같은 반·과목이 나오는 안내문에 모두 반영돼요.");
 }
 $("docStage").addEventListener("click", e => { const el = e.target.closest(".page [data-edk]"); if (!el) return; e.stopPropagation(); openNameEd(el); });
 $("neOk").addEventListener("click", () => applyNameEd(false));
@@ -2680,6 +2719,7 @@ function normalizeV3(raw){
   const next = clone(DEFAULT_SETTINGS);
   Object.assign(next.common, data.common); delete next.common.ttNote;
   next.courses = data.courses.filter(c => c && c.name).map(c => ({ name:String(c.name), time:String(c.time||""), schedule:String(c.schedule||"") }));
+  if (Array.isArray(data.meals)) next.meals = data.meals.filter(m => m && +m.after >= 1).map(m => ({ after: Math.min(NP - 1, Math.max(1, Math.round(+m.after))), label: String(m.label || "식사"), start: String(m.start || ""), end: String(m.end || "") }));
   if (Array.isArray(data.periods)) next.periods = Array.from({length:NP}, (_,i) => ({ start:String((data.periods[i]||{}).start||""), end:String((data.periods[i]||{}).end||"") }));
   let migrated = false;
   SUBJECTS.forEach(s => {
@@ -2690,6 +2730,7 @@ function normalizeV3(raw){
     if (Array.isArray(d.closed)) o.closed = d.closed.filter(k => typeof k === "string");
     o.desc = (d.desc && typeof d.desc === "object") ? Object.fromEntries(Object.entries(d.desc).map(([k,v]) => [k, String(v)])) : {};
     o.ttNote = String(d.ttNote || data.common.ttNote || "");
+    if (d.slotTimes && typeof d.slotTimes === "object") o.slotTimes = Object.fromEntries(Object.entries(d.slotTimes).filter(([k, v]) => typeof v === "string" && v.trim()).map(([k, v]) => [String(k), v.trim()]));
     next.subjects[s] = o;
   });
   const w = emptyWork(), rw = raw.work || {};

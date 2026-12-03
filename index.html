@@ -121,7 +121,13 @@ details.upl{margin-bottom:16px}
 .cp-brand{color:var(--teal);letter-spacing:.24em;font-size:14px}
 .cp-head h2{margin:8px 0 4px;font-size:24px;font-weight:800}
 .cp-head p{margin:0 0 18px;color:var(--sub);font-size:13.5px}
-.cp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.cp-card.cp-open{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:20px;border:1.5px solid var(--line-2);border-radius:var(--r-m);background:#fff}
+.cp-card.cp-open:hover{border-color:var(--teal);background:#F7FCFC}
+.cp-card.cp-open:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.cp-card.cp-open.on{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-t)}
+.cp-logo{font-size:13px;font-weight:800;color:var(--ink);margin-bottom:2px}
+.cp-logo.q{color:var(--teal);letter-spacing:.24em}
 .cp-card{border:1.5px solid var(--line-2);border-radius:var(--r-m);padding:4px;display:flex;flex-direction:column;background:#fff}
 .cp-card.on{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-t)}
 .cp-card.editing{padding:12px;gap:8px}
@@ -390,6 +396,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 .page .in{padding:44px 56px 40px;transform-origin:top left}
 .page .top{display:flex;justify-content:space-between;align-items:center}
 .page .top b{font-size:18px;letter-spacing:.16em;color:#00B2BE;font-weight:800}
+.page .top b.kr{letter-spacing:.02em;font-size:17px}
 .page .top span{font-size:13px;color:#5E5E60}
 .page .hello{margin:30px 0 26px}
 .page .hello h1{font-size:34px;margin:0;font-weight:800;letter-spacing:-.02em}
@@ -520,7 +527,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b>QUETTA</b><span>수업 배정 · 시간표</span><button type="button" class="course-chip" id="courseChip" title="다른 학기로 바꾸거나 새 학기를 만들어요"><span class="cc-label">학기</span><span id="courseChipName">정규시즌</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b>QUETTA</b><span>수업 배정 · 시간표</span><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <label class="auto-sw" title="이 PC 크롬에 작업을 자동으로 저장합니다. 다른 사람 PC에서는 꺼 두세요."><input type="checkbox" id="autoToggle" role="switch"><span class="trk" aria-hidden="true"></span>이 PC 자동 저장</label>
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
@@ -564,7 +571,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
           <label class="f" for="cTitle">머리글 (오른쪽 위)</label><input class="t" id="cTitle" data-common="title">
           <label class="f" for="cGreet">인사말</label><textarea class="t" id="cGreet" data-common="greeting" rows="2"></textarea>
           <label class="f">과정별 수업 시간과 일정</label>
-          <p class="hint" style="margin:0 0 6px">이 학기 안의 과정이에요. 선생님이 맡은 과정의 일정만 안내문에 들어갑니다. 한 줄에 하나씩 적어 주세요. 다른 학기는 맨 위 학기 버튼에서 골라요.</p>
+          <p class="hint" style="margin:0 0 6px">선생님이 맡은 과정의 일정만 안내문에 들어갑니다. 한 줄에 하나씩 적어 주세요. 다른 학원은 맨 위 학원 버튼에서 골라요.</p>
           <div id="courseRows"></div>
           <div class="row-actions"><button class="btn small" id="btnAddCourse" type="button"><i data-lucide="plus"></i>과정 추가</button></div>
           <label class="f" for="cSched">공통 일정 (모든 선생님께 들어갈 내용, 없으면 비워 두세요)</label><textarea class="t" id="cSched" data-common="schedule" rows="2"></textarea>
@@ -722,14 +729,8 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 <div class="cp-bg" id="cpick" hidden>
   <div class="cp" role="dialog" aria-modal="true" aria-labelledby="cpTitle">
     <button type="button" class="cp-x" id="cpClose" aria-label="닫기">✕</button>
-    <div class="cp-head"><b class="cp-brand">QUETTA</b><h2 id="cpTitle">어떤 학기를 작업할까요?</h2><p>학기마다 과목배정 · 안내문 · 시간표가 따로 저장돼요. 겨울학기처럼 한 학기 안의 여러 과정(윈터스쿨 · 시즌제로)은 함께 나와요.</p></div>
+    <div class="cp-head"><b class="cp-brand">QUETTA</b><h2 id="cpTitle">어느 학원으로 들어갈까요?</h2><p>학원마다 과목배정 · 안내문 · 시간표가 따로 저장돼요. 겨울학기의 윈터스쿨 · 시즌제로는 한 학원 안에서 함께 나와요.</p></div>
     <div class="cp-list" id="cpList"></div>
-    <div class="cp-new">
-      <div class="cp-new-h">+ 새 학기 만들기</div>
-      <div class="cp-new-row"><input class="t" id="cpNewName" placeholder="학기 이름 (예: 겨울학기, 정규시즌)" aria-label="새 학기 이름"><input class="t" id="cpNewCourses" placeholder="안에 들어갈 과정 (예: 윈터스쿨, 시즌제로)" aria-label="과정 이름, 쉼표로 여러 개"><button class="btn primary" type="button" id="cpCreate">만들기</button></div>
-      <label class="cp-copy"><input type="checkbox" id="cpCopy" checked> 문구·교시 시각 복사해 오기 <select id="cpFrom" aria-label="복사해 올 학기"></select></label>
-      <p class="hint" style="margin:4px 0 0">과정은 쉼표로 여러 개 적을 수 있고, 나중에 ② 과목배정 안내에서 더하거나 고칠 수 있어요. 복사하면 머리글·인사말·꼭 확인해 주세요·하단 문구·발신·주요 일정·교시 시각·교과별 하단 안내 사항을 가져와요.</p>
-    </div>
   </div>
 </div>
 <div class="imp-bg" id="tti" hidden>
@@ -910,7 +911,7 @@ function parseRosterFor(subj){
 }
 
 /* ---------- A4 공통 ---------- */
-function topHTML(right){ return `<div class="top"><b>QUETTA</b><span>${esc(right)}</span></div>`; }
+function topHTML(right){ const L = brandLogo(); return `<div class="top"><b class="${L === "QUETTA" ? "" : "kr"}">${esc(L)}</b><span>${esc(right)}</span></div>`; }
 function footHTML(){ const c = settings.common; return `<div class="foot"><p>${esc(String(c.footer||"").replace(/^※\s*/,""))}</p><b>${esc(c.sender)}</b></div>`; }
 function fitPage(page){
   const inner = page.querySelector(".in"); inner.style.transform = ""; inner.style.width = "";
@@ -1611,7 +1612,7 @@ async function readPlanFile(file){
     const bv = banSheet && bc.subj >= 0 && bc.name >= 0 ? br.slice(1).filter(r => r[bc.name] && !isEx(r) && r[bc.course]) : [];
     if (!iv.length){ notify("편성표를 올리지 못했어요", [], ["[과목] 시트에서 읽을 수 있는 과목이 없어요."]); return; }
     const hasOld = SUBJECTS.some(s => settings.subjects[s].items.length || settings.subjects[s].bans.length);
-    if (hasOld && !(await ask("편성표를 새로 바꿀까요?", [`'${book.cur}' 학기의 기존 편성(모든 교과의 과목·반)과 과정 목록이 지워지고, 이 파일 내용으로 새로 채워집니다.`, "다른 학기는 그대로예요."], "바꾸기"))){ notify("기존 편성표를 그대로 두었어요", ["바꾸려면 다시 올리고 '바꾸기'를 눌러 주세요."]); return; }
+    if (hasOld && !(await ask("편성표를 새로 바꿀까요?", [`${book.cur}의 기존 편성(모든 교과의 과목·반)과 과정 목록이 지워지고, 이 파일 내용으로 새로 채워집니다.`, "다른 학원은 그대로예요."], "바꾸기"))){ notify("기존 편성표를 그대로 두었어요", ["바꾸려면 다시 올리고 '바꾸기'를 눌러 주세요."]); return; }
     const used = [...new Set([...iv.map(r => r[ic.course]), ...bv.map(r => r[bc.course])].map(n => (courseMatch(settings.courses, n) || { name: String(n).trim() }).name))];
     const oldCourses = settings.courses;
     settings.courses = used.map(n => oldCourses.find(c => c.name === n) || { name: n, time: "", schedule: "" });
@@ -1639,7 +1640,7 @@ async function readPlanFile(file){
     settings.subjects = next; planFileName = file.name; markDirty(); renderCommon(); renderPlanEditor(); showPlanDrop(); refresh();
     const got = SUBJECTS.filter(s => next[s].items.length || next[s].bans.length);
     notify("편성표를 올렸어요",
-      got.map(s => `${s}: 과목 ${next[s].items.length}개 · 반 ${next[s].bans.length}개`).concat([`${book.cur} 학기 · 과정: ${used.join(", ")}`]),
+      got.map(s => `${s}: 과목 ${next[s].items.length}개 · 반 ${next[s].bans.length}개`).concat([`${book.cur} · 과정: ${used.join(", ")}`]),
       [ ...(!banSheet ? ["[반] 시트가 없어서 반은 비어 있어요. 반수업 배정을 하려면 반을 추가해 주세요."] : []),
         ...(SUBJECTS.length > got.length ? [`파일에 없는 교과(${SUBJECTS.filter(s => !got.includes(s)).join(", ")})는 비웠어요.`] : []),
         ...(dropped.length ? [`빠진 과정: ${dropped.join(", ")}`] : []),
@@ -2122,8 +2123,13 @@ function ttBuild(st){
     const inRoster = SUBJECTS.find(s => (work.rosters[s] || "").split("\n").some(l => splitLine(l)[0] === name));
     return inRoster || "";
   };
-  const out = {}, overlaps = [], seen = {}, needSubj = new Set();
+  const out = {}, overlaps = [], seen = {}, needSubj = new Set(), want = acad().qm, qmAll = {};
+  const qmOf = a => st.qm[a.band.key] || a.band.qm;
+  // Q↔M 연속 검사는 파일 전체(두 학원)를 보고 한다
+  P.assigns.forEach(a => a.slots.forEach(sl => { const m = (qmAll[a.teacher] ||= {}); const k = slotKey(sl.d, sl.p); if (!m[k]) m[k] = { qm: qmOf(a), key: a.band.key + "|" + a.code }; }));
+  let skipped = 0; const skippedT = new Set();
   P.assigns.forEach(a => {
+    if (qmOf(a) !== want){ skipped++; skippedT.add(a.teacher); return; }
     const s = codeSubj(a.code) || teacherSubj(a.teacher);
     if (!s){ needSubj.add(a.teacher); return; }
     const o = out[s] ||= { bans: new Map(), items: new Map(), hours: new Map(), tt: {} };
@@ -2156,16 +2162,14 @@ function ttBuild(st){
   });
   // Q↔M 연속 (1~9교시, 4·5교시 사이 점심 제외)
   const qmMsgs = [];
-  Object.entries(seen).forEach(([name, map]) => {
+  Object.entries(qmAll).forEach(([name, map]) => {
     DAYS.forEach((d, di) => { for (let p = 0; p < 8; p++){ if (p === 3) continue;
       const x = map[slotKey(di, p)], y = map[slotKey(di, p + 1)]; if (!x || !y || x.key === y.key) continue;
-      const qx = ttQmOfLabel(out, x.key), qy = ttQmOfLabel(out, y.key);
-      if (qx && qy && qx !== qy) qmMsgs.push(`${name} 선생님: ${d} ${p + 1}→${p + 2}교시 ${qx}→${qy} 연속 (이동 시간 부족)`);
+      if (x.qm && y.qm && x.qm !== y.qm) qmMsgs.push(`${name} 선생님: ${d} ${p + 1}→${p + 2}교시 ${x.qm}→${y.qm} 연속 (이동 시간 부족)`);
     } });
   });
-  return { course, out, overlaps, diff, hasOld, qmMsgs, needSubj: [...needSubj] };
+  return { course, out, overlaps, diff, hasOld, qmMsgs, needSubj: [...needSubj], skipped, skippedT: skippedT.size, want };
 }
-function ttQmOfLabel(out, key){ const [, label] = key.split("|"); for (const s in out){ const b = out[s].bans.get(label); if (b) return b.qm; } return ""; }
 
 const tti = { sheets: [], cur: 0, fileName: "", st: null };
 function ttiState(){ return tti.sheets[tti.cur]; }
@@ -2173,7 +2177,7 @@ function ttiRender(){
   const st = ttiState(); if (!st) return;
   if (st.parsed.error){ $("ttiBody").innerHTML = `<p class="hint" style="color:var(--red)">${esc(st.parsed.error)}</p>`; return; }
   const P = st.parsed, R = ttBuild(st); st.result = R;
-  const teachers = new Set(P.assigns.map(a => a.teacher));
+  const teachers = new Set(); Object.values(R.out).forEach(o => o.hours.forEach((h, hk) => teachers.add(hk.split("\t")[0])));
   const codes = [...new Set(P.assigns.map(a => a.code))];
   const allBands = [...P.bands, ...P.synth];
   const usedBand = new Set(P.assigns.map(a => a.band.key));
@@ -2184,8 +2188,9 @@ function ttiRender(){
   $("ttiBody").innerHTML = `
     <div class="imp-row">
       <label>과정<input data-tk="course" list="ttiCourses" value="${esc(st.course)}"><datalist id="ttiCourses">${settings.courses.map(c => `<option value="${esc(c.name)}">`).join("")}</datalist></label>
-      <p class="hint" style="align-self:flex-end;margin:0 0 8px"><b style="color:var(--teal-d)">'${esc(book.cur)}'</b> 학기의 '${esc(st.course || "")}' 과정만 이 파일 내용으로 바뀌어요. ${settings.courses.some(c => c.name === st.course) ? "" : "새 과정으로 추가돼요. "}같은 학기의 다른 과정과 다른 학기는 그대로예요.</p>
+      <p class="hint" style="align-self:flex-end;margin:0 0 8px"><b style="color:var(--teal-d)">${esc(book.cur)}</b>의 '${esc(st.course || "")}' 과정만 이 파일 내용으로 바뀌어요. ${settings.courses.some(c => c.name === st.course) ? "" : "새 과정으로 추가돼요. "}같은 학원의 다른 과정과 다른 학원은 그대로예요.</p>
     </div>
+    <p class="hint" style="margin:-2px 0 10px">${esc(book.cur)}에는 <b style="color:var(--teal-d)">${R.want} 수업</b>만 가져와요. 다른 학원 수업 ${R.skipped}건(${R.skippedT}명)은 건너뛰어요. 반마다 Q/M이 맞는지 아래 '반 구분'에서 확인해 주세요.</p>
     <div class="status" style="margin:0 0 10px"><span class="chip">선생님 ${teachers.size}명</span><span class="chip plain">수업 블록 ${P.blocks}개 · 반 ${usedBand.size}개 · 과목 ${codes.length}개</span><span class="chip">총 ${totalH}시간</span>${bySubj ? `<span class="chip plain">${esc(bySubj)}</span>` : ""}
       ${R.overlaps.length ? `<span class="chip warn">선생님 겹침 ${R.overlaps.length}곳</span>` : ""}${R.qmMsgs.length ? `<span class="chip warn">Q↔M 연속 ${R.qmMsgs.length}곳</span>` : ""}${P.issues.length ? `<span class="chip warn">읽지 못한 칸 ${P.issues.length}개</span>` : ""}${R.needSubj.length ? `<span class="chip warn">교과 선택 필요 ${R.needSubj.length}명</span>` : ""}</div>
     ${R.needSubj.length ? `<div class="imp-sec">교과를 골라 주세요 <span class="hint">자율선택 수업만 있어서 교과를 알 수 없는 선생님이에요</span></div>
@@ -2194,7 +2199,7 @@ function ttiRender(){
     ${R.hasOld ? (changed.length ? `<div class="mx-wrap" style="max-height:220px"><table class="mx"><thead><tr><th class="tn">선생님</th><th>교과</th><th>① 배정</th><th>시간표</th><th>상태</th></tr></thead><tbody>${changed.map(d => `<tr><td class="tn">${esc(d.name)}</td><td>${esc(d.s)}</td><td>${esc(d.a)}</td><td>${esc(d.b)}</td><td style="color:var(--red);font-weight:700">${esc(d.st)}</td></tr>`).join("")}</tbody></table></div><p class="hint">같은 선생님 ${R.diff.length - changed.length}명은 표에서 뺐어요.</p>` : `<p class="hint" style="color:var(--teal-d)">모든 선생님의 시수가 ① 배정과 같아요.</p>`) : ""}
     <div class="imp-sec">과목 → 교과 <span class="hint">자동으로 정했어요. 틀리면 고쳐 주세요</span></div>
     <div class="imp-names tti-codes">${codes.map(c => `<label><b>${esc(c)}</b><input data-tname="${esc(c)}" value="${esc(st.codeName[c] || ttFullName(c, (P.assigns.find(a => a.code === c) || {}).raw))}"><select data-tsubj="${esc(c)}"><option value=""${!st.codeSubj[c] ? " selected" : ""}>${/^자율/.test(c) ? "선생님 교과 따름" : "교과 선택"}</option>${SUBJECTS.map(s => `<option${st.codeSubj[c] === s ? " selected" : ""}>${s}</option>`).join("")}</select></label>`).join("")}</div>
-    <div class="imp-sec">반 구분 <span class="hint">Q = 퀘타 수업, M = 나머지 수업 · Q↔M 연속 확인에 써요</span></div>
+    <div class="imp-sec">반 구분 <span class="hint">Q = 퀘타 수업, M = 의대관 수업 · 학원별로 가져올 줄과 Q↔M 연속 확인에 써요</span></div>
     <div class="imp-cols">${allBands.filter(b => usedBand.has(b.key)).map(b => `<div class="ic ${(st.qm[b.key] || b.qm) === "Q" ? "class" : "free"}"><b>${esc(b.key)}</b><small>${b.synthetic ? "여러 반 함께" : "반"}</small><select data-tqm="${esc(b.key)}"><option${(st.qm[b.key] || b.qm) === "Q" ? " selected" : ""}>Q</option><option${(st.qm[b.key] || b.qm) === "M" ? " selected" : ""}>M</option></select></div>`).join("")}</div>
     ${(R.overlaps.length || R.qmMsgs.length || P.issues.length || P.notes.length) ? `<div class="imp-sec">확인할 점</div><ul class="issues">${[...R.overlaps, ...R.qmMsgs, ...P.issues, ...P.notes].slice(0, 40).map(m => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}`;
 }
@@ -2231,7 +2236,7 @@ $("ttiApply").addEventListener("click", async () => {
   if (R.needSubj.length){ notify("교과를 골라 주세요", [], [`${R.needSubj.join(", ")} 선생님의 교과를 정해야 적용할 수 있어요.`]); return; }
   if (!Object.keys(R.out).length){ notify("적용할 내용이 없어요"); return; }
   const subs = SUBJECTS.filter(s => R.out[s]);
-  if (!(await ask(`시간표로 '${R.course}' 과정을 채울까요?`, [`'${book.cur}' 학기의 '${R.course}' 과정 배정·시간표가 이 파일 내용으로 바뀝니다 (${subs.join(", ")}).`, "같은 학기의 다른 과정과 다른 학기는 그대로예요."], "적용"))) return;
+  if (!(await ask(`시간표로 '${R.course}' 과정을 채울까요?`, [`${book.cur}의 '${R.course}' 과정 배정·시간표가 이 파일의 ${R.want} 수업으로 바뀝니다 (${subs.join(", ")}).`, "같은 학원의 다른 과정과 다른 학원은 그대로예요."], "적용"))) return;
   const clash = [];
   if (!settings.courses.some(c => c.name === R.course)) settings.courses.push({ name: R.course, time: "", schedule: "" });
   SUBJECTS.forEach(s => {
@@ -2249,8 +2254,6 @@ $("ttiApply").addEventListener("click", async () => {
     } else work.rosters[s] = keep.join("\n");
     loadedFile[s] = O ? tti.fileName : loadedFile[s];
   });
-  // 학기를 만들 때 넣은 자리표시 과정(학기 이름과 같고 비어 있는 과정)은 정리
-  settings.courses = settings.courses.filter(c => c.name === R.course || c.name !== book.cur || SUBJECTS.some(s => settings.subjects[s].items.some(i => i.course === c.name) || (work.rosters[s] || "").split("\n").some(l => splitLine(l)[1] === c.name)));
   work.ttCheck = { course: R.course, file: tti.fileName, at: new Date().toISOString(), diff: R.hasOld ? R.diff.filter(d => d.st !== "같음") : [], hasOld: R.hasOld, overlaps: [...R.overlaps, ...clash], issues: [...st.parsed.issues, ...st.parsed.notes] };
   $("tti").hidden = true; markDirty(); $("roster").value = work.rosters[subject] || "";
   if (!R.out[subject]) setSubject(subs[0]);
@@ -2343,9 +2346,9 @@ function normalizeV3(raw){
 }
 
 
-/* ---------- 학기별 작업 공간 (예: 정규시즌 / 겨울학기) ---------- */
-// 학기마다 편성·배정·시간표·문구를 통째로 따로 둔다. 한 학기 안에는 과정이 여러 개(윈터스쿨 + 시즌제로) 함께 있을 수 있다.
-// settings / work 는 지금 고른 학기의 것을 가리킨다.
+/* ---------- 학원별 작업 공간 (퀘타 / 의대관) ---------- */
+// 학원마다 편성·배정·시간표·문구를 통째로 따로 둔다. 한 학원 안에는 과정이 여러 개(윈터스쿨 + 시즌제로) 함께 있을 수 있다.
+// settings / work 는 지금 고른 학원의 것을 가리킨다.
 function courseMatch(list, input){ const n = norm(input); if (!n) return null; return list.find(c => norm(c.name) === n) || list.find(c => norm(c.name).includes(n) || n.includes(norm(c.name))) || null; }
 function renameCourseIn(s, w, oldName, newName){
   if (oldName === newName) return;
@@ -2361,18 +2364,26 @@ function renameCourseIn(s, w, oldName, newName){
   if (w.ttCheck && w.ttCheck.course === oldName) w.ttCheck.course = newName;
   if (s.common && s.common.title && oldName) s.common.title = s.common.title.split(oldName).join(newName);
 }
-let book = { cur: "정규시즌", order: ["정규시즌"], ws: { "정규시즌": { settings, work, at: "" } } };
+
+const ACADEMIES = [
+  { key: "퀘타",   logo: "QUETTA",            sender: "강남대성기숙 QUETTA", qm: "Q", desc: "시간표 엑셀의 퀘타(Q) 수업" },
+  { key: "의대관", logo: "강남대성기숙 의대관", sender: "강남대성기숙 의대관", qm: "M", desc: "시간표 엑셀의 의대관(M) 수업" }
+];
+function acad(k){ return ACADEMIES.find(a => a.key === (k || book.cur)) || ACADEMIES[0]; }
+let book = { cur: "퀘타", order: ACADEMIES.map(a => a.key), ws: {} };
 function newWs(name, from, courseNames){
-  const s = clone(DEFAULT_SETTINGS); s.courses = (courseNames && courseNames.length ? courseNames : [name]).map(n => ({ name: n, time: "", schedule: "" })); s.common.title = `${name} · 수업 배정 안내`;
+  const s = clone(DEFAULT_SETTINGS); s.courses = (courseNames && courseNames.length ? courseNames : ["윈터스쿨", "시즌제로"]).map(n => ({ name: n, time: "", schedule: "" }));
+  s.common.title = "겨울학기 · 수업 배정 안내"; s.common.sender = acad(name).sender;
   const f = from && book.ws[from] && book.ws[from].settings;
   if (f){
     s.common = clone(f.common); s.common.title = String(f.common.title || "").split(from).join(name) || `${name} · 수업 배정 안내`;
     s.periods = clone(f.periods);
     SUBJECTS.forEach(x => { s.subjects[x].ttNote = (f.subjects[x] || {}).ttNote || ""; });
   }
-  return { settings: s, work: emptyWork(), at: new Date().toISOString() };
+  return { settings: s, work: emptyWork(), at: "" };
 }
-function freshBook(){ book = { cur: "정규시즌", order: ["정규시즌"], ws: { "정규시즌": newWs("정규시즌") } }; book.ws["정규시즌"].settings.common.title = DEFAULT_SETTINGS.common.title; }
+function freshBook(){ book = { cur: book && book.cur && acad(book.cur).key === book.cur ? book.cur : "퀘타", order: ACADEMIES.map(a => a.key), ws: Object.fromEntries(ACADEMIES.map(a => [a.key, newWs(a.key)])) }; }
+function initBook(){ freshBook(); settings = book.ws[book.cur].settings; work = book.ws[book.cur].work; }
 function switchTo(name){
   if (!book.ws[name]) return;
   book.cur = name; settings = book.ws[name].settings; work = book.ws[name].work;
@@ -2381,20 +2392,21 @@ function switchTo(name){
   $("roster").value = work.rosters[subject] || ""; closePop(); $("cedit").hidden = true;
   renderCourseChip(); renderCommon(); renderPlanEditor(); renderTtNote(); showDrop(); showPlanDrop(); refresh();
 }
+// 학원 두 개가 든 파일이면 통째로, 예전 파일(학원 구분 없음)이면 지금 학원 자리에 넣는다. 돌려주는 값: { migrated, whole }
 function applyData(raw){
-  let list = [], migrated = false, cur = "";
-  if (raw && raw.book && raw.book.ws && typeof raw.book.ws === "object"){
-    const order = (Array.isArray(raw.book.order) ? raw.book.order : Object.keys(raw.book.ws)).filter((n, i, a) => raw.book.ws[n] && a.indexOf(n) === i);
-    order.forEach(name => { const ws = raw.book.ws[name], n = normalizeV3(ws); migrated = migrated || n.migrated; list.push({ name: String(name), settings: n.s, work: n.w, at: String(ws.at || "") }); });
-    cur = String(raw.book.cur || "");
-  } else {   // 예전 작업 파일: 학기 하나로 (이름은 과정 이름으로, 나중에 바꿀 수 있음)
-    const n = normalizeV3(raw); migrated = n.migrated;
-    list = [{ name: n.s.courses.map(c => c.name).join("·") || "정규시즌", settings: n.s, work: n.w }];
+  const isBook = raw && raw.book && raw.book.ws && typeof raw.book.ws === "object";
+  if (isBook && ACADEMIES.some(a => raw.book.ws[a.key])){
+    let migrated = false; const prevCur = book.cur;
+    freshBook();
+    ACADEMIES.forEach(a => { const ws = raw.book.ws[a.key]; if (!ws) return; const n = normalizeV3(ws); migrated = migrated || n.migrated; book.ws[a.key] = { settings: n.s, work: n.w, at: String(ws.at || "") }; });
+    switchTo(book.ws[raw.book.cur] ? String(raw.book.cur) : prevCur);
+    return { migrated, whole: true };
   }
-  if (!list.length) throw new Error("형식");
-  book = { cur: "", order: list.map(x => x.name), ws: Object.fromEntries(list.map(x => [x.name, { settings: x.settings, work: x.work, at: x.at || String(raw.savedAt || "") }])) };
-  switchTo(book.ws[cur] ? cur : list[0].name);
-  return migrated;
+  const src = isBook ? (raw.book.ws[raw.book.cur] || Object.values(raw.book.ws)[0]) : raw;
+  const n = normalizeV3(src);
+  book.ws[book.cur] = { settings: n.s, work: n.w, at: String((src && src.at) || raw.savedAt || "") };
+  switchTo(book.cur);
+  return { migrated: n.migrated, whole: false };
 }
 function wsStats(ws){
   const names = new Set(); let lines = 0, cells = 0;
@@ -2406,62 +2418,28 @@ function wsStats(ws){
 }
 function fmtAt(iso){ const d = new Date(iso); if (!iso || isNaN(d)) return ""; return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
 function renderCourseChip(){ $("courseChipName").textContent = book.cur; }
-let cpEdit = "";
+function brandLogo(){ return acad().logo; }
 function renderPicker(){
-  $("cpList").innerHTML = book.order.map(name => {
-    const ws = book.ws[name], st = wsStats(ws), on = name === book.cur;
-    if (cpEdit === name) return `<div class="cp-card editing"><input class="t" id="cpRenameInput" value="${esc(name)}" aria-label="새 학기 이름"><div class="cp-acts"><button type="button" class="btn small" data-cpcancel>취소</button><button type="button" class="btn small primary" data-cpsave="${esc(name)}">이름 바꾸기</button></div></div>`;
-    return `<div class="cp-card${on ? " on" : ""}"><button type="button" class="cp-open" data-cpopen="${esc(name)}">
-        <span class="cp-name">${esc(name)}${on ? `<em>지금 작업 중</em>` : ""}</span>
+  $("cpList").innerHTML = ACADEMIES.map(a => {
+    const ws = book.ws[a.key], st = wsStats(ws), on = a.key === book.cur;
+    return `<button type="button" class="cp-card cp-open${on ? " on" : ""}" data-cpopen="${esc(a.key)}">
+        <span class="cp-logo${a.key === "퀘타" ? " q" : ""}">${esc(a.logo)}</span>
+        <span class="cp-name">${esc(a.key)}${on ? `<em>지금 작업 중</em>` : ""}</span>
         <span class="cp-courses">${ws.settings.courses.map(c => `<i>${esc(c.name)}</i>`).join("")}</span>
         <span class="cp-meta">선생님 ${st.teachers}명 · 배정 ${st.lines}건 · 시간표 ${st.cells}칸</span>
-        <span class="cp-at">${ws.at ? "마지막 수정 " + esc(fmtAt(ws.at)) : "아직 비어 있어요"}</span></button>
-      <div class="cp-acts"><button type="button" class="linkbtn" data-cpren="${esc(name)}">이름 바꾸기</button><button type="button" class="linkbtn del" data-cpdel="${esc(name)}">지우기</button></div></div>`;
+        <span class="cp-at">${ws.at ? "마지막 수정 " + esc(fmtAt(ws.at)) : "아직 비어 있어요"} · 시간표 엑셀에서 ${a.qm} 수업을 가져와요</span></button>`;
   }).join("");
-  $("cpFrom").innerHTML = book.order.map(n => `<option${n === book.cur ? " selected" : ""}>${esc(n)}</option>`).join("");
-  const ri = $("cpRenameInput"); if (ri){ ri.focus(); ri.select(); }
 }
-function openPicker(){ cpEdit = ""; $("cpNewName").value = ""; $("cpNewCourses").value = ""; renderPicker(); $("cpick").hidden = false; setTimeout(() => { const b = document.querySelector(".cp-card.on .cp-open") || document.querySelector(".cp-open"); if (b) b.focus(); }, 0); }
+function openPicker(){ renderPicker(); $("cpick").hidden = false; setTimeout(() => { const b = document.querySelector(".cp-open.on") || document.querySelector(".cp-open"); if (b) b.focus(); }, 0); }
 function closePicker(){ $("cpick").hidden = true; }
-function renameWs(oldName, newName){
-  newName = newName.trim();
-  if (!newName){ toast("학기 이름을 입력해 주세요."); return false; }
-  if (newName === oldName) return true;
-  if (book.ws[newName]){ toast("이미 있는 학기 이름이에요."); return false; }
-  const ws = book.ws[oldName]; ws.settings.common.title = String(ws.settings.common.title || "").split(oldName).join(newName); ws.at = new Date().toISOString();
-  book.ws[newName] = ws; delete book.ws[oldName]; book.order = book.order.map(n => n === oldName ? newName : n);
-  if (book.cur === oldName){ book.cur = newName; switchTo(newName); }
-  scheduleAutoSave(); dirty = true; return true;
-}
 $("courseChip").addEventListener("click", openPicker);
 $("cpClose").addEventListener("click", closePicker);
-$("cpick").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "cpNewCourses"){ e.preventDefault(); $("cpCreate").click(); return; } if (e.key === "Escape" && !$("cpick").hidden){ e.preventDefault(); closePicker(); } if (e.key === "Enter" && e.target.id === "cpRenameInput"){ e.preventDefault(); if (renameWs(cpEdit, e.target.value)){ cpEdit = ""; renderPicker(); } } if (e.key === "Enter" && e.target.id === "cpNewName"){ e.preventDefault(); $("cpCreate").click(); } });
-$("cpList").addEventListener("click", async e => {
-  const o = e.target.closest("[data-cpopen]"); if (o){ if (o.dataset.cpopen !== book.cur){ switchTo(o.dataset.cpopen); scheduleAutoSave(); } closePicker(); toast(`'${book.cur}' 학기를 열었어요.`); return; }
-  const r = e.target.closest("[data-cpren]"); if (r){ cpEdit = r.dataset.cpren; renderPicker(); return; }
-  if (e.target.closest("[data-cpcancel]")){ cpEdit = ""; renderPicker(); return; }
-  const sv = e.target.closest("[data-cpsave]"); if (sv){ if (renameWs(sv.dataset.cpsave, $("cpRenameInput").value)){ cpEdit = ""; renderPicker(); } return; }
-  const d = e.target.closest("[data-cpdel]"); if (!d) return;
-  const name = d.dataset.cpdel;
-  if (book.order.length < 2){ notify("학기가 하나는 있어야 해요", [], ["새 학기를 먼저 만든 뒤 지워 주세요."]); return; }
-  $("cpick").hidden = true;
-  const ok = await ask(`'${name}' 학기를 지울까요?`, ["이 학기의 편성, 배정, 시간표, 안내 문구가 모두 지워져요.", "필요하면 먼저 '작업 파일 저장'으로 백업해 두세요."], "지우기");
-  $("cpick").hidden = false; if (!ok) return;
-  delete book.ws[name]; book.order = book.order.filter(n => n !== name);
-  if (book.cur === name) switchTo(book.order[0]);
-  dirty = true; scheduleAutoSave(); renderPicker(); toast(`'${name}' 학기를 지웠어요.`);
+$("cpick").addEventListener("keydown", e => { if (e.key === "Escape" && !$("cpick").hidden){ e.preventDefault(); closePicker(); } });
+$("cpList").addEventListener("click", e => {
+  const o = e.target.closest("[data-cpopen]"); if (!o) return;
+  if (o.dataset.cpopen !== book.cur){ switchTo(o.dataset.cpopen); scheduleAutoSave(); }
+  closePicker(); toast(`${acad().logo} 작업을 열었어요.`);
 });
-$("cpCreate").addEventListener("click", () => {
-  const name = $("cpNewName").value.trim();
-  if (!name){ toast("새 학기 이름을 입력해 주세요."); $("cpNewName").focus(); return; }
-  if (book.ws[name]){ toast("이미 있는 학기 이름이에요."); return; }
-  const courseNames = [...new Set($("cpNewCourses").value.split(/[,，·\n]+/).map(x => x.trim()).filter(Boolean))];
-  if ([name, ...courseNames].some(x => /[|\t]/.test(x))){ toast("이름에 | 기호는 쓸 수 없어요."); return; }
-  book.ws[name] = newWs(name, $("cpCopy").checked ? $("cpFrom").value : "", courseNames); book.order.push(name);
-  switchTo(name); dirty = true; scheduleAutoSave(); closePicker();
-  notify(`'${name}' 학기를 만들었어요`, [`과정: ${settings.courses.map(c => c.name).join(", ")}`, "① 과목배정에서 편성·명단을 올리거나, ③ 시간표 작성에서 시간표 엑셀로 채워 주세요."].concat($("cpCopy").checked ? [`'${$("cpFrom").value}' 학기의 문구와 교시 시각을 복사해 왔어요. ② 과목배정 안내에서 일정만 고쳐 주세요.`] : []));
-});
-$("cpCopy").addEventListener("change", e => { $("cpFrom").disabled = !e.target.checked; });
 
 /* ---------- 이 PC 자동 저장 (브라우저에만 저장, 인터넷 전송 없음) ---------- */
 const AUTO_KEY = "quetta-assign:autosave:v1";   // 같은 주소의 다른 QUETTA 도구와 섞이지 않도록 고유 이름
@@ -2502,10 +2480,10 @@ $("autoToggle").addEventListener("change", async e => {
   }
 });
 $("btnClearAuto").addEventListener("click", async () => {
-  if (!(await ask("이 PC에 저장된 작업을 지울까요?", ["모든 학기의 편성, 명단, 배정, 시간표, 안내 문구가 비워지고 빈 '정규시즌' 학기 하나만 남아요.", "필요하면 먼저 '작업 파일 저장'으로 백업해 두세요."], "지우기"))) return;
+  if (!(await ask("이 PC에 저장된 작업을 지울까요?", ["퀘타 · 의대관 두 학원의 편성, 명단, 배정, 시간표, 안내 문구가 모두 비워져요.", "필요하면 먼저 '작업 파일 저장'으로 백업해 두세요."], "지우기"))) return;
   try { localStorage.removeItem(AUTO_KEY); } catch(e){}
   clearTimeout(autoTimer); autoPending = false;
-  freshBook(); switchTo(book.cur); dirty = false;
+  freshBook(); switchTo(book.cur); dirty = false; openPicker();
   setAutoStatus(autoOn() ? "이 PC 저장 내용을 지웠어요" : "자동 저장 꺼짐 · 창을 닫기 전에 작업 파일로 저장하세요", false, !autoOn()); notify("이 PC에 저장된 작업을 지웠어요", ["새로 시작할 수 있어요."]);
 });
 
@@ -2513,16 +2491,16 @@ $("btnClearAuto").addEventListener("click", async () => {
 $("btnSave").addEventListener("click", () => {
   const d = new Date(), ymd = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
   download(new Blob([JSON.stringify(bookData(), null, 2)], { type: "application/json" }), safeFile(`QUETTA_과목배정_작업파일_${ymd}.json`));
-  dirty = false; toast(`작업 파일을 저장했어요 (학기 ${book.order.length}개: ${book.order.join(", ")}). 명단과 시간표가 들어 있으니 학원 공용 폴더에만 보관해 주세요.`);
+  dirty = false; toast(`작업 파일을 저장했어요 (퀘타 · 의대관 함께). 명단과 시간표가 들어 있으니 학원 공용 폴더에만 보관해 주세요.`);
 });
 $("btnLoad").addEventListener("click", () => $("fileLoad").click());
 $("fileLoad").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  if (!(await ask("작업 파일을 열까요?", ["지금 모든 학기의 작업 내용이 이 파일 내용으로 바뀝니다.", "이 PC 자동 저장도 이 파일 내용으로 바뀌어요."], "열기"))) return;
+  if (!(await ask("작업 파일을 열까요?", ["퀘타 · 의대관이 함께 든 파일이면 두 학원 모두, 예전 파일이면 지금 학원(" + book.cur + ")의 작업 내용이 이 파일 내용으로 바뀝니다.", "이 PC 자동 저장도 함께 바뀌어요."], "열기"))) return;
   try {
-    const migrated = applyData(JSON.parse(await f.text()));
+    const res = applyData(JSON.parse(await f.text())), migrated = res.migrated;
     dirty = false; scheduleAutoSave();
-    if (book.order.length > 1){ openPicker(); toast(`작업 파일을 열었어요. 학기 ${book.order.length}개를 불러왔어요.`); return; }
+    if (!res.whole) toast(`예전 작업 파일을 '${book.cur}'에 불러왔어요.`);
     if (migrated) notify("이전 버전 작업 파일을 열었어요", ["이전 편성은 반 없이 과목만 있는 형태로 옮겼어요."], ["반별 배정을 하려면 새 편성 양식으로 다시 올려 주세요."]);
     else toast("작업 파일을 열었어요.");
   } catch(err){ console.error(err); notify("파일을 읽지 못했어요", [], ["이 도구에서 저장한 .json 파일인지 확인해 주세요."]); }
@@ -2563,7 +2541,9 @@ document.querySelectorAll("[data-pdf]").forEach(btn => btn.addEventListener("cli
 $("mOk").addEventListener("click", () => closeModal(true));
 $("mCancel").addEventListener("click", () => closeModal(false));
 document.addEventListener("keydown", e => { if ($("modal").hidden) return; if (e.key === "Enter"){ e.preventDefault(); closeModal(true); } if (e.key === "Escape"){ e.preventDefault(); closeModal(false); } });
+initBook();
 loadAutoSave();
+renderCourseChip();
 setTimeout(openPicker, 0);
 renderTabs(); renderCommon(); renderPlanEditor(); renderTtNote(); showDrop(); showPlanDrop(); refresh(); icons();
 

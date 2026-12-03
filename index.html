@@ -729,7 +729,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 <div class="cp-bg" id="cpick" hidden>
   <div class="cp" role="dialog" aria-modal="true" aria-labelledby="cpTitle">
     <button type="button" class="cp-x" id="cpClose" aria-label="닫기">✕</button>
-    <div class="cp-head"><b class="cp-brand">QUETTA</b><h2 id="cpTitle">어느 학원으로 들어갈까요?</h2><p>학원마다 과목배정 · 안내문 · 시간표가 따로 저장돼요. 겨울학기의 윈터스쿨 · 시즌제로는 한 학원 안에서 함께 나와요.</p></div>
+    <div class="cp-head"><b class="cp-brand">QUETTA</b><h2 id="cpTitle">어느 학원으로 들어갈까요?</h2><p>학원마다 과목배정 · 안내문 · 시간표가 따로 저장돼요. 두 학원 모두 '겨울학기' 하나로 작업해요.</p></div>
     <div class="cp-list" id="cpList"></div>
   </div>
 </div>
@@ -2187,8 +2187,8 @@ function ttiRender(){
   $("ttiTabs").innerHTML = tti.sheets.length > 1 ? tti.sheets.map((s, i) => `<button type="button" data-ttis="${i}" aria-selected="${i === tti.cur}">${esc(s.name)}</button>`).join("") : "";
   $("ttiBody").innerHTML = `
     <div class="imp-row">
-      <label>과정<input data-tk="course" list="ttiCourses" value="${esc(st.course)}"><datalist id="ttiCourses">${settings.courses.map(c => `<option value="${esc(c.name)}">`).join("")}</datalist></label>
-      <p class="hint" style="align-self:flex-end;margin:0 0 8px"><b style="color:var(--teal-d)">${esc(book.cur)}</b>의 '${esc(st.course || "")}' 과정만 이 파일 내용으로 바뀌어요. ${settings.courses.some(c => c.name === st.course) ? "" : "새 과정으로 추가돼요. "}같은 학원의 다른 과정과 다른 학원은 그대로예요.</p>
+      ${settings.courses.length > 1 ? `<label>과정<select data-tk="course">${settings.courses.map(c => `<option${c.name === st.course ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>` : ""}
+      <p class="hint" style="align-self:flex-end;margin:0 0 8px"><b style="color:var(--teal-d)">${esc(book.cur)} · ${esc(st.course)}</b>의 배정·시간표가 이 파일 내용으로 바뀌어요. 다른 학원은 그대로예요.</p>
     </div>
     <p class="hint" style="margin:-2px 0 10px">${esc(book.cur)}에는 <b style="color:var(--teal-d)">${R.want} 수업</b>만 가져와요. 다른 학원 수업 ${R.skipped}건(${R.skippedT}명)은 건너뛰어요. 반마다 Q/M이 맞는지 아래 '반 구분'에서 확인해 주세요.</p>
     <div class="status" style="margin:0 0 10px"><span class="chip">선생님 ${teachers.size}명</span><span class="chip plain">수업 블록 ${P.blocks}개 · 반 ${usedBand.size}개 · 과목 ${codes.length}개</span><span class="chip">총 ${totalH}시간</span>${bySubj ? `<span class="chip plain">${esc(bySubj)}</span>` : ""}
@@ -2211,8 +2211,7 @@ async function openTtImport(file){
       const parsed = ttParseSheet(wb.Sheets[n], n);
       const codeSubj = {};
       (parsed.assigns || []).forEach(a => { if (!(a.code in codeSubj)) codeSubj[a.code] = ttSubjOf(a.code, a.raw); });
-      const guess = courseMatch(settings.courses, parsed.course || "");
-      return { name: n, parsed, course: guess ? guess.name : (parsed.course || settings.courses[0].name), codeSubj, codeName: {}, teacherSubj: {}, qm: {} };
+      return { name: n, parsed, course: settings.courses[0].name, codeSubj, codeName: {}, teacherSubj: {}, qm: {} };
     });
     const best = tti.sheets.findIndex(s => s.parsed.assigns && s.parsed.assigns.length);
     if (best < 0){ notify("시간표를 읽지 못했어요", [], [(tti.sheets[0] && tti.sheets[0].parsed.error) || "요일·교시 줄과 반 칸이 있는 시트인지 확인해 주세요."]); return; }
@@ -2236,7 +2235,7 @@ $("ttiApply").addEventListener("click", async () => {
   if (R.needSubj.length){ notify("교과를 골라 주세요", [], [`${R.needSubj.join(", ")} 선생님의 교과를 정해야 적용할 수 있어요.`]); return; }
   if (!Object.keys(R.out).length){ notify("적용할 내용이 없어요"); return; }
   const subs = SUBJECTS.filter(s => R.out[s]);
-  if (!(await ask(`시간표로 '${R.course}' 과정을 채울까요?`, [`${book.cur}의 '${R.course}' 과정 배정·시간표가 이 파일의 ${R.want} 수업으로 바뀝니다 (${subs.join(", ")}).`, "같은 학원의 다른 과정과 다른 학원은 그대로예요."], "적용"))) return;
+  if (!(await ask(`${book.cur} · ${R.course} 시간표를 이 파일로 채울까요?`, [`${book.cur} · ${R.course}의 배정·시간표가 이 파일의 ${R.want} 수업으로 바뀝니다 (${subs.join(", ")}).`, "다른 학원은 그대로예요."], "적용"))) return;
   const clash = [];
   if (!settings.courses.some(c => c.name === R.course)) settings.courses.push({ name: R.course, time: "", schedule: "" });
   SUBJECTS.forEach(s => {
@@ -2372,7 +2371,7 @@ const ACADEMIES = [
 function acad(k){ return ACADEMIES.find(a => a.key === (k || book.cur)) || ACADEMIES[0]; }
 let book = { cur: "퀘타", order: ACADEMIES.map(a => a.key), ws: {} };
 function newWs(name, from, courseNames){
-  const s = clone(DEFAULT_SETTINGS); s.courses = (courseNames && courseNames.length ? courseNames : ["윈터스쿨", "시즌제로"]).map(n => ({ name: n, time: "", schedule: "" }));
+  const s = clone(DEFAULT_SETTINGS); s.courses = (courseNames && courseNames.length ? courseNames : ["겨울학기"]).map(n => ({ name: n, time: "", schedule: "" }));
   s.common.title = "겨울학기 · 수업 배정 안내"; s.common.sender = acad(name).sender;
   const f = from && book.ws[from] && book.ws[from].settings;
   if (f){
@@ -2398,7 +2397,10 @@ function applyData(raw){
   if (isBook && ACADEMIES.some(a => raw.book.ws[a.key])){
     let migrated = false; const prevCur = book.cur;
     freshBook();
-    ACADEMIES.forEach(a => { const ws = raw.book.ws[a.key]; if (!ws) return; const n = normalizeV3(ws); migrated = migrated || n.migrated; book.ws[a.key] = { settings: n.s, work: n.w, at: String(ws.at || "") }; });
+    ACADEMIES.forEach(a => { const ws = raw.book.ws[a.key]; if (!ws) return; const n = normalizeV3(ws); migrated = migrated || n.migrated;
+      const names = n.s.courses.map(c => c.name).join(","), empty = SUBJECTS.every(x => !n.s.subjects[x].items.length && !n.s.subjects[x].bans.length && !(n.w.rosters[x] || "").trim());
+      if (names === "윈터스쿨,시즌제로" && empty) n.s.courses = [{ name: "겨울학기", time: "", schedule: "" }];
+      book.ws[a.key] = { settings: n.s, work: n.w, at: String(ws.at || "") }; });
     switchTo(book.ws[raw.book.cur] ? String(raw.book.cur) : prevCur);
     return { migrated, whole: true };
   }

@@ -110,6 +110,16 @@ textarea.mono{font-size:13px}
 .drop.loaded strong{color:var(--teal-d)}
 .drop.small-drop{min-height:72px;padding:10px;margin-bottom:12px}
 details.upl{margin-bottom:16px}
+#docStage .page [data-edk]{cursor:pointer}
+#docStage .page [data-edk]:hover{outline:2px dashed #00B2BE;outline-offset:2px}
+.name-ed{position:fixed;z-index:80;width:300px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(40,30,20,.18);padding:14px 16px}
+.name-ed h4{margin:0 0 10px;font-size:14px}
+.name-ed label{display:block;font-size:12px;font-weight:700;color:var(--sub);margin-bottom:10px}
+.name-ed input{display:block;width:100%;height:34px;margin-top:4px;font-size:14px}
+.name-ed small{display:block;font-weight:400;color:var(--muted);margin-top:3px;font-size:11.5px}
+.name-ed .ne-warn{margin:0 0 10px;font-size:11.5px;color:var(--sub);background:var(--teal-t);border-radius:8px;padding:6px 8px}
+.name-ed .ne-foot{display:flex;gap:6px;align-items:center}
+.name-ed .ne-foot .sp{flex:1}
 .tt-notes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
 .tt-notes details.panel{margin:0}
 .tt-notes summary{cursor:default}
@@ -604,7 +614,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 .page table.week td.p b{display:block;font-size:13.5px;line-height:1.2}
 .page table.week td.p span{display:block;font-size:11px;color:#5E5E60;line-height:1.2;margin-top:1px}
 .page table.week td.on{color:#fff;font-weight:500}
-.page table.week td.on b{display:block;font-size:14.5px;font-weight:800}
+.page table.week td.on b{display:block;font-size:14px;font-weight:800;line-height:1.3}
 .page .tthead{display:flex;gap:20px;align-items:flex-end;justify-content:space-between}
 .page .ttleft{min-width:0;flex:1}
 .page .ttsched{flex:0 0 300px;background:#E0F6F7;border-radius:14px;padding:14px 16px;margin-bottom:20px}
@@ -764,6 +774,13 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
     <div id="docStage"></div>
   </section>
 </main>
+<div class="name-ed" id="nameEd" hidden role="dialog" aria-label="이름 고치기">
+  <h4>이름 고치기</h4>
+  <label id="neBanRow">반 이름<input class="t" id="neBan"><small id="neBanHint"></small></label>
+  <label>과목 이름<input class="t" id="neSubj"><small id="neSubjHint"></small></label>
+  <p class="ne-warn">같은 반·과목이 나오는 모든 선생님 안내문에 함께 바뀌어요.</p>
+  <div class="ne-foot"><button type="button" class="btn small" id="neReset">자동 이름으로</button><span class="sp"></span><button type="button" class="btn small" id="neCancel">취소</button><button type="button" class="btn small primary" id="neOk">적용</button></div>
+</div>
 <aside class="drawer" id="drawer" hidden aria-label="설정">
   <div class="dh"><h3>설정</h3><button type="button" class="cp-x" id="drawerClose" aria-label="설정 닫기">✕</button></div>
   <div id="drawerBody"></div>
@@ -870,6 +887,8 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
       </div>
       <p class="hint" style="margin:10px 0 6px" id="ttViewHint">과목별 표시 이름 · 비워 두면 기본 이름으로 돌아가요. 배정 안내문에도 같이 바뀌어요.</p>
       <div class="tv-names" id="ttViewNames"></div>
+      <p class="hint" style="margin:14px 0 6px">반 이름 · 비워 두면 자동 이름(학원명 빼고, 고1·고2는 '윈터 예비고1·고2')으로 나와요. 모든 교과에 똑같이 적용돼요.</p>
+      <div class="tv-names" id="ttViewBans"></div>
     </div>
   </details>
   <details class="panel ttnote-edit" id="tpPanel">
@@ -1010,6 +1029,9 @@ function setBl(name, set){ work.blocked[subject][name] = [...set]; }
 /* ---------- 반·과목 ---------- */
 // 배정 단위 키: 과정|반|과목코드  (자율선택은 반이 빈칸)
 function banLabel(b){ return `${b.group} ${b.name}`.trim(); }
+// 안내문·시간표에 보이는 반 이름: 직접 적은 이름이 있으면 그것, 없으면 학원명 빼고 고1·고2 → 윈터 예비고1·고2
+function banAuto(label){ let s = String(label || "").replace(/^\s*(퀘타|의대관)\s+/, "").trim(); if (/^고[123]/.test(s)) s = "윈터 예비" + s; return s || String(label || ""); }
+function banShow(label){ if (!label) return ""; const o = ((settings.ttView || {}).banNames || {})[label]; return (o && o.trim()) || banAuto(label); }
 function banShort(label){ const m = String(label||"").match(/^(.*?)\s*그룹\s*(.*)$/); return m ? (m[1] + m[2]) : String(label||"").replace(/\s+/g,""); }
 function unitKey(x){ return `${x.course}|${x.ban || ""}|${x.code}`; }
 function unitShort(key){ const [, ban, code] = key.split("|"); return ban ? `${banShort(ban)}\n${code}` : code; }
@@ -1093,7 +1115,7 @@ function noticeHTML(t){
   const n = t.items.length, total = t.items.reduce((a,x) => a + x.hours, 0);
   const compact = shown.length > 1 || n > 4;
   const cls = n >= 3 ? " multi c3" : n === 2 ? " multi" : "";
-  const cards = t.items.map(x => `<div class="card"><div><div class="name nm2"><span class="ccourse">${esc(x.course)}</span>${esc(unitText(x))}</div><div class="cban"><span class="code">${esc(x.ban || ("자율선택" + (x.bundle ? " " + x.bundle : "")))}</span></div></div><div class="hrs"><strong>${esc(x.hours)}</strong><small>시간 / 주</small></div></div>`).join("")
+  const cards = t.items.map(x => `<div class="card" data-edc="${esc(x.course)}" data-edb="${esc(x.ban || "")}" data-edk="${esc(x.code)}"><div><div class="name nm2"><span class="ccourse">${esc(x.course)}</span>${esc(unitText(x))}</div><div class="cban"><span class="code">${esc(banShow(x.ban) || ("자율선택" + (x.bundle ? " " + x.bundle : "")))}</span></div></div><div class="hrs"><strong>${esc(x.hours)}</strong><small>시간 / 주</small></div></div>`).join("")
     || `<div class="card"><div><div class="name" style="color:#C0392B">배정된 수업이 없어요</div></div></div>`;
   const map = shown.map(co => {
     const bans = s.bans.filter(b => b.course === co.name);
@@ -1140,7 +1162,7 @@ function ttHTML(t){
   const c = settings.common, tt = ttOf(t.name);
   const byKey = Object.fromEntries(t.items.map(x => [unitKey(x), x]));
   const V = ttView();
-  const chips = t.items.map(x => `<span><i style="background:${colorOf(t,unitKey(x))}"></i>${esc(unitText(x))}${V.showBan ? (x.ban ? `<small class="cb">${esc(x.ban)}</small>` : (x.kind === "free" ? `<small class="cb">자율선택</small>` : "")) : ""}${V.showHours ? `<em>주 ${esc(x.hours)}시간</em>` : ""}</span>`).join("")
+  const chips = t.items.map(x => `<span data-edc="${esc(x.course)}" data-edb="${esc(x.ban || "")}" data-edk="${esc(x.code)}"><i style="background:${colorOf(t,unitKey(x))}"></i>${esc(unitText(x))}${V.showBan ? (x.ban ? `<small class="cb">${esc(banShow(x.ban))}</small>` : (x.kind === "free" ? `<small class="cb">자율선택</small>` : "")) : ""}${V.showHours ? `<em>주 ${esc(x.hours)}시간</em>` : ""}</span>`).join("")
     || `<span style="border-color:#C0392B;color:#C0392B">배정된 수업이 없어요</span>`;
   const skip = new Set(); const span = {};
   DAYS.forEach((d, di) => { for (let p=0; p<NP; p++){ const k = slotKey(di,p), v = tt[k]; if (!v || skip.has(k)) continue; let n = 1; while (p+n < NP && tt[slotKey(di,p+n)] === v){ skip.add(slotKey(di,p+n)); n++; } span[k] = n; } });
@@ -1151,9 +1173,9 @@ function ttHTML(t){
     DAYS.forEach((d, di) => {
       const k = slotKey(di,p); if (skip.has(k)) return;
       const v = tt[k]; if (!v){ body += "<td></td>"; return; }
-      const x = byKey[v], [, ban, code] = v.split("|"), subj = unitText(x, code), place = ban || (x && x.kind === "free" ? "자율선택" : "");
+      const x = byKey[v], [, ban, code] = v.split("|"), subj = unitText(x, code), place = banShow(ban) || (x && x.kind === "free" ? "자율선택" : "");
       const top = !V.showBan || !place ? subj : V.order === "ban" ? place : subj, sub2 = !V.showBan || !place ? "" : V.order === "ban" ? subj : place;
-      body += `<td class="on" rowspan="${span[k]}" style="background:${colorOf(t,v)}"><b>${esc(top)}</b>${esc(sub2)}</td>`;
+      body += `<td class="on" rowspan="${span[k]}" style="background:${colorOf(t,v)}" data-edc="${esc(v.split("|")[0])}" data-edb="${esc(ban)}" data-edk="${esc(code)}"><b>${esc(top)}</b>${sub2 ? `<b>${esc(sub2)}</b>` : ""}</td>`;
     });
     body += "</tr>";
   }
@@ -2480,7 +2502,7 @@ document.addEventListener("click", e => { if (e.target.id === "ttCheckClose"){ e
 function ttView(){ const v = settings.ttView ||= {}; if (!v.order) v.order = "ban"; if (v.showBan == null) v.showBan = true; if (v.showHours == null) v.showHours = true; return v; }
 function defaultName(i){ return i.src === "tt" ? ttFullName(i.code, i.name) : i.code; }
 function renderTtView(){
-  const v = ttView();
+  const v = ttView(); renderTtBans();
   document.querySelectorAll("[data-tvorder]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tvorder === v.order)));
   document.querySelectorAll("[data-tvopt]").forEach(c => { c.checked = !!v[c.dataset.tvopt]; });
   const items = sub().items, multi = settings.courses.length > 1;
@@ -2492,6 +2514,38 @@ document.querySelectorAll("[data-tvorder]").forEach(b => b.addEventListener("cli
 document.querySelectorAll("[data-tvopt]").forEach(c => c.addEventListener("change", () => { ttView()[c.dataset.tvopt] = c.checked; markDirty(); renderTtView(); refresh(); }));
 $("ttViewNames").addEventListener("input", e => { const k = e.target.dataset.tvname; if (k == null) return; const it = sub().items[+k]; if (!it) return; it.name = e.target.value; markDirty(); scheduleRefresh(); });
 $("ttViewNames").addEventListener("change", e => { const k = e.target.dataset.tvname; if (k == null) return; const it = sub().items[+k]; if (!it) return; it.name = e.target.value.trim() || ttFullName(it.code, ""); e.target.value = it.name; markDirty(); renderPlanEditor(); refresh(); });
+function usedBans(){ const set = new Set(); SUBJECTS.forEach(s => { Object.values(work.timetable[s] || {}).forEach(tt => Object.values(tt).forEach(v => { const b = String(v).split("|")[1]; if (b) set.add(b); })); (settings.subjects[s].bans || []).forEach(b => set.add(banLabel(b))); }); return [...set].sort((a, b) => a.localeCompare(b, "ko")); }
+function renderTtBans(){ const box = $("ttViewBans"); if (!box) return; const names = ttView().banNames ||= {}, list = usedBans();
+  box.innerHTML = list.length ? list.map(l => `<label><b title="${esc(l)}" style="min-width:96px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l)}</b><input data-tvban="${esc(l)}" value="${esc(names[l] || "")}" placeholder="${esc(banAuto(l))}" aria-label="${esc(l)} 표시 이름"></label>`).join("") : `<p class="hint" style="margin:0">아직 반이 없어요.</p>`; }
+$("ttViewBans").addEventListener("input", e => { const l = e.target.dataset.tvban; if (l == null) return; const n = ttView().banNames ||= {}; const v = e.target.value.trim(); if (v) n[l] = v; else delete n[l]; markDirty(); scheduleRefresh(); });
+// 미리보기에서 칸·칩·카드를 눌러 반·과목 이름 바로 고치기
+let neCtx = null;
+function edItem(course, code){ return sub().items.find(i => i.code === code && (!course || i.course === course)); }
+function openNameEd(el){
+  const course = el.dataset.edc, ban = el.dataset.edb, code = el.dataset.edk, it = edItem(course, code);
+  neCtx = { course, ban, code };
+  $("neBanRow").hidden = !ban;
+  if (ban){ $("neBan").value = banShow(ban); $("neBanHint").textContent = `원래 이름: ${ban}`; }
+  $("neSubj").value = it ? (it.name || it.code) : code; $("neSubjHint").textContent = `과목 코드: ${code}`; $("neSubj").disabled = !it;
+  const box = $("nameEd"); box.hidden = false;
+  const r = el.getBoundingClientRect(), W = box.offsetWidth, H = box.offsetHeight;
+  let x = r.right + 8, y = r.top; if (x + W > innerWidth - 8) x = Math.max(8, r.left - W - 8); if (y + H > innerHeight - 8) y = Math.max(8, innerHeight - H - 8);
+  box.style.left = x + "px"; box.style.top = y + "px";
+  setTimeout(() => (ban ? $("neBan") : $("neSubj")).select(), 0);
+}
+function closeNameEd(){ $("nameEd").hidden = true; neCtx = null; }
+function applyNameEd(reset){
+  if (!neCtx) return; const { course, ban, code } = neCtx, n = ttView().banNames ||= {}, it = edItem(course, code);
+  if (ban){ const v = reset ? "" : $("neBan").value.trim(); if (v && v !== banAuto(ban)) n[ban] = v; else delete n[ban]; }
+  if (it){ const v = reset ? "" : $("neSubj").value.trim(); it.name = v || (it.src === "tt" ? ttFullName(it.code, "") : it.name); }
+  closeNameEd(); markDirty(); renderTtView(); renderPlanEditor(); refresh(); toast("이름을 바꿨어요. 같은 반·과목이 나오는 안내문에 모두 반영돼요.");
+}
+$("docStage").addEventListener("click", e => { const el = e.target.closest(".page [data-edk]"); if (!el) return; e.stopPropagation(); openNameEd(el); });
+$("neOk").addEventListener("click", () => applyNameEd(false));
+$("neReset").addEventListener("click", () => applyNameEd(true));
+$("neCancel").addEventListener("click", closeNameEd);
+$("nameEd").addEventListener("keydown", e => { if (e.key === "Enter") applyNameEd(false); if (e.key === "Escape") closeNameEd(); });
+document.addEventListener("mousedown", e => { if (!$("nameEd").hidden && !e.target.closest("#nameEd") && !e.target.closest(".page [data-edk]")) closeNameEd(); });
 function renderTtNote(){ renderTtView(); $("cTtNote").value = sub().ttNote || ""; $("ttNoteTitle").textContent = `${subject} 안내 · 시간표 아래`; $("ttNoteMeta").textContent = `${subject} 선생님 시간표에만 들어가요`; }
 $("cTtNote").addEventListener("input", e => { sub().ttNote = e.target.value; markDirty(); scheduleRefresh(); });
 
@@ -2650,7 +2704,7 @@ function normalizeV3(raw){
     diff: (rw.ttCheck.diff || []).filter(d => d && typeof d === "object").map(d => ({ s: String(d.s), name: String(d.name), a: String(d.a ?? ""), b: String(d.b ?? ""), st: String(d.st) })),
     overlaps: (rw.ttCheck.overlaps || []).map(String), issues: (rw.ttCheck.issues || []).map(String) };
   if (data.ui && typeof data.ui === "object") next.ui = { statView: data.ui.statView === "group" ? "group" : "teacher" };
-  if (data.ttView && typeof data.ttView === "object") next.ttView = { order: data.ttView.order === "subj" ? "subj" : "ban", showBan: data.ttView.showBan !== false, showHours: data.ttView.showHours !== false };
+  if (data.ttView && typeof data.ttView === "object") next.ttView = { order: data.ttView.order === "subj" ? "subj" : "ban", showBan: data.ttView.showBan !== false, showHours: data.ttView.showHours !== false, banNames: Object.fromEntries(Object.entries(data.ttView.banNames || {}).filter(([k, v]) => typeof v === "string" && v.trim()).map(([k, v]) => [String(k), v.trim()])) };
   return { s: next, w, migrated };
 }
 

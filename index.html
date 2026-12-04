@@ -110,6 +110,7 @@ textarea.mono{font-size:13px}
 .drop.loaded strong{color:var(--teal-d)}
 .drop.small-drop{min-height:72px;padding:10px;margin-bottom:12px}
 details.upl{margin-bottom:16px}
+.brand .ver{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:2px;white-space:nowrap}
 #tlPanel{margin:0 0 14px}
 .tl-row{display:grid;grid-template-columns:72px 1fr 64px 64px 120px 28px;gap:6px;margin-bottom:6px;align-items:center}
 .tl-row.tl-h span{font-size:11.5px;color:var(--muted);font-weight:700}
@@ -662,7 +663,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b>QUETTA</b><span>수업 배정 · 시간표</span><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b>QUETTA</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.04-1</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">

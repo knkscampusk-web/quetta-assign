@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>QUETTA 수업 배정 · 시간표</title>
+<title>강남대성기숙학원 수업 배정 · 시간표</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{
@@ -25,6 +25,7 @@ button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .brand{display:flex;align-items:baseline;gap:12px}
 .brand b{font-size:18px;letter-spacing:.14em;color:var(--teal);font-weight:800}
+.brand b.kr{letter-spacing:0;font-size:17px;color:var(--ink)}
 .brand span{font-size:15px;font-weight:600}
 .bar-actions{display:flex;gap:8px;align-items:center}
 .auto-status{font-size:12px;color:var(--teal-d);background:var(--teal-t);padding:4px 10px;border-radius:999px;font-weight:600;white-space:nowrap}
@@ -663,7 +664,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b>QUETTA</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.04-1</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.04-2</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -943,7 +944,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 <div class="cp-bg" id="cpick" hidden>
   <div class="cp" role="dialog" aria-modal="true" aria-labelledby="cpTitle">
     <button type="button" class="cp-x" id="cpClose" aria-label="닫기">✕</button>
-    <div class="cp-head"><b class="cp-brand">QUETTA</b><h2 id="cpTitle">어느 학원으로 들어갈까요?</h2><p>학원마다 과목배정 · 안내문 · 시간표가 따로 저장돼요. 두 학원 모두 '겨울학기' 하나로 작업해요.</p></div>
+    <div class="cp-head"><b class="cp-brand" style="letter-spacing:0;color:var(--ink)">강남대성기숙학원</b><h2 id="cpTitle">어느 학원으로 들어갈까요?</h2><p>학원마다 과목배정 · 안내문 · 시간표가 따로 저장돼요. 두 학원 모두 '겨울학기' 하나로 작업해요.</p></div>
     <div class="cp-list" id="cpList"></div>
   </div>
 </div>
@@ -1912,7 +1913,7 @@ async function readPlanFile(file){
     const bv = banSheet && bc.subj >= 0 && bc.name >= 0 ? br.slice(1).filter(r => r[bc.name] && !isEx(r) && r[bc.course]) : [];
     if (!iv.length){ notify("편성표를 올리지 못했어요", [], ["[과목] 시트에서 읽을 수 있는 과목이 없어요."]); return; }
     const hasOld = SUBJECTS.some(s => settings.subjects[s].items.length || settings.subjects[s].bans.length);
-    if (hasOld && !(await ask("편성표를 새로 바꿀까요?", [`${book.cur}의 기존 편성(모든 교과의 과목·반)과 과정 목록이 지워지고, 이 파일 내용으로 새로 채워집니다.`, "다른 학원은 그대로예요."], "바꾸기"))){ notify("기존 편성표를 그대로 두었어요", ["바꾸려면 다시 올리고 '바꾸기'를 눌러 주세요."]); return; }
+    if (hasOld && !(await ask("편성표를 새로 바꿀까요?", [`${acad().name}의 기존 편성(모든 교과의 과목·반)과 과정 목록이 지워지고, 이 파일 내용으로 새로 채워집니다.`, "다른 학원은 그대로예요."], "바꾸기"))){ notify("기존 편성표를 그대로 두었어요", ["바꾸려면 다시 올리고 '바꾸기'를 눌러 주세요."]); return; }
     const used = [...new Set([...iv.map(r => r[ic.course]), ...bv.map(r => r[bc.course])].map(n => (courseMatch(settings.courses, n) || { name: String(n).trim() }).name))];
     const oldCourses = settings.courses;
     settings.courses = used.map(n => oldCourses.find(c => c.name === n) || { name: n, time: "", schedule: "" });
@@ -1940,7 +1941,7 @@ async function readPlanFile(file){
     settings.subjects = next; planFileName = file.name; markDirty(); renderCommon(); renderPlanEditor(); showPlanDrop(); refresh();
     const got = SUBJECTS.filter(s => next[s].items.length || next[s].bans.length);
     notify("편성표를 올렸어요",
-      got.map(s => `${s}: 과목 ${next[s].items.length}개 · 반 ${next[s].bans.length}개`).concat([`${book.cur} · 과정: ${used.join(", ")}`]),
+      got.map(s => `${s}: 과목 ${next[s].items.length}개 · 반 ${next[s].bans.length}개`).concat([`${acad().name} · 과정: ${used.join(", ")}`]),
       [ ...(!banSheet ? ["[반] 시트가 없어서 반은 비어 있어요. 반수업 배정을 하려면 반을 추가해 주세요."] : []),
         ...(SUBJECTS.length > got.length ? [`파일에 없는 교과(${SUBJECTS.filter(s => !got.includes(s)).join(", ")})는 비웠어요.`] : []),
         ...(dropped.length ? [`빠진 과정: ${dropped.join(", ")}`] : []),
@@ -2484,7 +2485,7 @@ function ttiRender(){
   const bySubj = SUBJECTS.filter(s => R.out[s]).map(s => `${s} ${new Set([...R.out[s].hours.keys()].map(k => k.split("\t")[0])).size}`).join(" · ");
   const changed = R.hasOld ? R.diff.filter(d => d.st !== "같음") : [];
   const todo = [...R.overlaps, ...R.qmMsgs, ...P.issues, ...changed.map(d => `${d.name} 선생님(${d.s}): 과목배정 ${d.a || 0}시간 · 시간표 ${d.b || 0}칸`)];
-  $("ttiTitle").textContent = `${book.cur} · ${st.course} 시간표로 채울까요?`;
+  $("ttiTitle").textContent = `${acad().name} · ${st.course} 시간표로 채울까요?`;
   $("ttiTabs").innerHTML = tti.sheets.length > 1 ? tti.sheets.map((s, i) => `<button type="button" data-ttis="${i}" aria-selected="${i === tti.cur}">${esc(s.name)}</button>`).join("") : "";
   $("ttiBody").innerHTML = `
     <div class="tti-sum"><b>선생님 ${teachers.size}명 · ${totalH}시간</b>${bySubj ? `<span>(${esc(bySubj)})</span>` : ""}</div>
@@ -2497,7 +2498,7 @@ function ttiRender(){
       ${settings.courses.length > 1 ? `<div class="imp-row"><label>과정<select data-tk="course">${settings.courses.map(c => `<option${c.name === st.course ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label></div>` : ""}
       <div class="imp-sec">과목 이름과 교과 <span class="hint">자동으로 정했어요. 이름은 나중에 ③ 설정 → 표기에서도 고칠 수 있어요</span></div>
       <div class="imp-names tti-codes">${codes.map(c => `<label><b>${esc(c)}</b><input data-tname="${esc(c)}" value="${esc(st.codeName[c] || ttFullName(c, (P.assigns.find(a => a.code === c) || {}).raw))}"><select data-tsubj="${esc(c)}"><option value=""${!st.codeSubj[c] ? " selected" : ""}>${/^자율/.test(c) ? "선생님 교과 따름" : "교과 선택"}</option>${SUBJECTS.map(s => `<option${st.codeSubj[c] === s ? " selected" : ""}>${s}</option>`).join("")}</select></label>`).join("")}</div>
-      <div class="imp-sec">반 구분 <span class="hint">Q = 퀘타 수업, M = 의대관 수업 · ${esc(book.cur)}에는 ${R.want} 줄만 가져와요</span></div>
+      <div class="imp-sec">반 구분 <span class="hint">Q = 퀘타 수업, M = 의대관 수업 · ${esc(acad().name)}에는 ${R.want} 줄만 가져와요</span></div>
       <div class="imp-cols">${allBands.filter(b => usedBand.has(b.key)).map(b => `<div class="ic ${(st.qm[b.key] || b.qm) === "Q" ? "class" : "free"}"><b>${esc(b.key)}</b><small>${b.synthetic ? "여러 반 함께" : "반"}</small><select data-tqm="${esc(b.key)}"><option${(st.qm[b.key] || b.qm) === "Q" ? " selected" : ""}>Q</option><option${(st.qm[b.key] || b.qm) === "M" ? " selected" : ""}>M</option></select></div>`).join("")}</div>
     </details>`;
   $("ttiBody").querySelector(".tti-more").addEventListener("toggle", e => { st.more = e.target.open; });
@@ -2854,8 +2855,8 @@ function renameCourseIn(s, w, oldName, newName){
 }
 
 const ACADEMIES = [
-  { key: "퀘타",   logo: "QUETTA",            sender: "강남대성기숙 QUETTA", qm: "Q", desc: "시간표 엑셀의 퀘타(Q) 수업" },
-  { key: "의대관", logo: "강남대성기숙 의대관", sender: "강남대성기숙 의대관", qm: "M", desc: "시간표 엑셀의 의대관(M) 수업" }
+  { key: "퀘타",   name: "강남대성기숙 QUETTA", logo: "QUETTA",            sender: "강남대성기숙 QUETTA", qm: "Q", desc: "시간표 엑셀의 퀘타(Q) 수업" },
+  { key: "의대관", name: "강남대성기숙 의대관", logo: "강남대성기숙 의대관", sender: "강남대성기숙 의대관", qm: "M", desc: "시간표 엑셀의 의대관(M) 수업" }
 ];
 function acad(k){ return ACADEMIES.find(a => a.key === (k || book.cur)) || ACADEMIES[0]; }
 let book = { cur: "퀘타", order: ACADEMIES.map(a => a.key), ws: {} };
@@ -2930,14 +2931,14 @@ function wsStats(ws){
   return { teachers: names.size, lines, cells };
 }
 function fmtAt(iso){ const d = new Date(iso); if (!iso || isNaN(d)) return ""; return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
-function renderCourseChip(){ $("courseChipName").textContent = book.cur; }
+function renderCourseChip(){ $("courseChipName").textContent = acad().name; }
 function brandLogo(){ return acad().logo; }
 function renderPicker(){
   $("cpList").innerHTML = ACADEMIES.map(a => {
     const ws = book.ws[a.key], st = wsStats(ws), on = a.key === book.cur;
     return `<button type="button" class="cp-card cp-open${on ? " on" : ""}" data-cpopen="${esc(a.key)}">
         <span class="cp-logo${a.key === "퀘타" ? " q" : ""}">${esc(a.logo)}</span>
-        <span class="cp-name">${esc(a.key)}${on ? `<em>지금 작업 중</em>` : ""}</span>
+        <span class="cp-name">${esc(a.name)}${on ? `<em>지금 작업 중</em>` : ""}</span>
         <span class="cp-courses">${ws.settings.courses.map(c => `<i>${esc(c.name)}</i>`).join("")}</span>
         <span class="cp-meta">선생님 ${st.teachers}명 · 배정 ${st.lines}건 · 시간표 ${st.cells}칸</span>
         <span class="cp-at">${ws.at ? "마지막 수정 " + esc(fmtAt(ws.at)) : "아직 비어 있어요"} · 시간표 엑셀에서 ${a.qm} 수업을 가져와요</span></button>`;
@@ -2951,7 +2952,7 @@ $("cpick").addEventListener("keydown", e => { if (e.key === "Escape" && !$("cpic
 $("cpList").addEventListener("click", e => {
   const o = e.target.closest("[data-cpopen]"); if (!o) return;
   if (o.dataset.cpopen !== book.cur){ switchTo(o.dataset.cpopen); scheduleAutoSave(); }
-  closePicker(); toast(`${acad().logo} 작업을 열었어요.`);
+  closePicker(); toast(`${acad().name} 작업을 열었어요.`);
 });
 
 /* ---------- 이 PC 자동 저장 (브라우저에만 저장, 인터넷 전송 없음) ---------- */
@@ -3013,7 +3014,7 @@ $("fileLoad").addEventListener("change", async e => {
   try {
     const res = applyData(JSON.parse(await f.text())), migrated = res.migrated;
     dirty = false; scheduleAutoSave();
-    if (!res.whole) toast(`예전 작업 파일을 '${book.cur}'에 불러왔어요.`);
+    if (!res.whole) toast(`예전 작업 파일을 '${acad().name}'에 불러왔어요.`);
     if (migrated) notify("이전 버전 작업 파일을 열었어요", ["이전 편성은 반 없이 과목만 있는 형태로 옮겼어요."], ["반별 배정을 하려면 새 편성 양식으로 다시 올려 주세요."]);
     else toast("작업 파일을 열었어요.");
   } catch(err){ console.error(err); notify("파일을 읽지 못했어요", [], ["이 도구에서 저장한 .json 파일인지 확인해 주세요."]); }

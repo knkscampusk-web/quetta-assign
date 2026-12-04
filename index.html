@@ -111,6 +111,22 @@ textarea.mono{font-size:13px}
 .drop.loaded strong{color:var(--teal-d)}
 .drop.small-drop{min-height:72px;padding:10px;margin-bottom:12px}
 details.upl{margin-bottom:16px}
+.tt-split{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.tt-main{min-width:0}
+.tt-side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding-bottom:8px}
+.tt-side .tt-notes{grid-template-columns:1fr;margin:0}
+.tt-side #tlPanel{margin:0}
+.tt-side .ttnote-edit{margin:0;max-width:none}
+.tt-side summary{flex-wrap:wrap;gap:2px 8px}
+.tt-side summary .meta{font-size:11.5px}
+.tt-side textarea{min-height:84px}
+.tt-side .tl-row{grid-template-columns:64px 1fr 24px;grid-template-areas:"k l d" "s e r";row-gap:4px;padding:6px 0;border-bottom:1px solid var(--line)}
+.tt-side .tl-row.tl-h{display:none}
+.tt-side .tl-row>:nth-child(1){grid-area:k}.tt-side .tl-row>:nth-child(2){grid-area:l}.tt-side .tl-row>:nth-child(3){grid-area:s}.tt-side .tl-row>:nth-child(4){grid-area:e}.tt-side .tl-row>:nth-child(5){grid-area:r}.tt-side .tl-row>:nth-child(6){grid-area:d}
+.tt-side .tl-row{grid-template-columns:64px 1fr 1fr 24px;grid-template-areas:"k l l d" "s e r r"}
+.tt-main .sheet-wrap{margin:0 auto}
+#btnFit[aria-pressed="true"]{border-color:var(--teal);color:var(--teal-d)}
+@media (max-width:1100px){.tt-split{grid-template-columns:1fr}.tt-side{position:static;max-height:none}}
 .brand .ver{font-style:normal;font-size:11px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:2px;white-space:nowrap}
 #tlPanel{margin:0 0 14px}
 .tl-row{display:grid;grid-template-columns:72px 1fr 64px 64px 120px 28px;gap:6px;margin-bottom:6px;align-items:center}
@@ -664,7 +680,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.04-2</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.04-3</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -784,6 +800,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
     <div class="doc-bar">
       <div class="seg" id="docSeg" role="tablist" aria-label="안내문 종류"><button type="button" data-doc="notice">배정 안내문</button><button type="button" data-doc="tt">시간표 안내</button></div>
       <span class="sp"></span>
+      <button type="button" class="btn" id="btnFit" aria-pressed="true" title="미리보기를 화면 높이에 맞춰 한 장이 다 보이게">한 장 맞춤</button>
       <button type="button" class="btn" id="btnSettings">⚙ 설정</button>
       <div class="more-wrap">
         <button type="button" class="btn primary" id="btnPdf" aria-haspopup="menu" aria-expanded="false">PDF 만들기 ▾</button>
@@ -1292,6 +1309,8 @@ $("tpBody").addEventListener("click", e => {
   delete (work.tPeriods || {})[t.name]; markDirty(); renderStage("tt"); toast(`${t.name} 선생님 교시 시각을 기본으로 되돌렸어요.`);
 });
 function countOf(t, key){ return Object.values(ttOf(t.name)).filter(v => v === key).length; }
+let fitMode = true; try { fitMode = localStorage.getItem("quetta-assign:fit") !== "0"; } catch (e) {}
+function renderFitBtn(){ const b = $("btnFit"); if (!b) return; b.setAttribute("aria-pressed", String(fitMode)); b.textContent = fitMode ? "한 장 맞춤 ✓" : "크게 보기"; b.title = fitMode ? "누르면 미리보기를 폭에 맞춰 크게 봐요" : "누르면 한 장이 화면에 다 보이게 줄여요"; }
 function renderStage(kind){
   const isN = kind === "notice";
   const wrap = $(isN ? "wrapN" : "wrapT"), empty = $(isN ? "emptyN" : "emptyT"), bar = $(isN ? "barN" : "barT");
@@ -1302,7 +1321,9 @@ function renderStage(kind){
   const t = teachers[cur];
   wrap.innerHTML = `<div class="sheet-scale">${isN ? noticeHTML(t) : ttHTML(t)}</div>`;
   const sc = wrap.firstElementChild; fitPage(sc.querySelector(".page"));
-  const k = Math.min(1.4, wrap.clientWidth / 794); sc.style.transform = `scale(${k})`; wrap.style.height = (1123 * k) + "px";
+  wrap.style.width = ""; let k = Math.min(1.4, wrap.clientWidth / 794);
+  if (fitMode){ const top = wrap.getBoundingClientRect().top + window.scrollY, avail = window.innerHeight - Math.min(top, 220) - 20; k = Math.max(0.35, Math.min(k, avail / 1123)); wrap.style.width = (794 * k) + "px"; }
+  sc.style.transform = `scale(${k})`; wrap.style.height = (1123 * k) + "px";
   let note = "";
   if (isN && t.issues.length) note = `  (확인 필요 ${t.issues.length}건)`;
   if (!isN){ const miss = t.items.filter(x => countOf(t, unitKey(x)) !== x.hours).length; if (miss) note = `  (시수와 입력 칸 수가 다른 수업 ${miss}개)`; }
@@ -1319,6 +1340,8 @@ document.addEventListener("click", e => {
   if (b.dataset.nav[0] === "n"){ curN = Math.max(0, Math.min(teachers.length-1, curN+dir)); renderStage("notice"); }
   else { curT = Math.max(0, Math.min(teachers.length-1, curT+dir)); renderStage("tt"); }
 });
+$("btnFit").addEventListener("click", () => { fitMode = !fitMode; try { localStorage.setItem("quetta-assign:fit", fitMode ? "1" : "0"); } catch (e) {} renderFitBtn(); refresh(); });
+renderFitBtn();
 $("jumpN").addEventListener("change", e => { curN = +e.target.value; renderStage("notice"); });
 $("jumpT").addEventListener("change", e => { curT = +e.target.value; renderStage("tt"); });
 
@@ -2781,7 +2804,8 @@ function buildShell(){
   const ttTopP0 = $("cTtTop").closest("details"); ttTopP0.id = "ttTopPanel";
   const ttNoteP0 = $("ttNotePanel"), notes = document.createElement("div"); notes.className = "tt-notes"; notes.append(ttTopP0, ttNoteP0);
   [ttTopP0, ttNoteP0].forEach(d => { d.open = true; d.querySelector("summary").addEventListener("click", e => e.preventDefault()); });
-  ["barT","actT"].forEach(id => tStage.append($(id))); tStage.append(notes, $("tlPanel")); ["wrapT","emptyT"].forEach(id => tStage.append($(id))); st.append(tStage);
+  tStage.classList.add("tt-split"); const tMain = document.createElement("div"), tSide = document.createElement("aside"); tMain.className = "tt-main"; tSide.className = "tt-side"; tSide.setAttribute("aria-label", "시간표 안내 입력");
+  ["barT","actT","wrapT","emptyT"].forEach(id => tMain.append($(id))); tSide.append(notes, $("tlPanel")); tStage.append(tMain, tSide); st.append(tStage);
   const side = $("vNotice").querySelector("section.side"), panels = [...side.querySelectorAll(":scope > .step > details.panel")];
   const commonP = panels.find(d => d.querySelector("#cTitle")), periodP = panels.find(d => d.querySelector("#periodRows"));
   const body = $("drawerBody");

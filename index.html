@@ -1208,7 +1208,7 @@ function ttHTML(t){
   let body = "";
   rows.forEach((r, i) => {
     if (r.kind === "meal"){ body += `<tr class="meal"><td class="p"><b>${esc(r.label)}</b>${r.time ? `<span>${esc(r.time)}</span>` : ""}</td>${DAYS.map((d, di) => skip.has(i + "|" + di) ? "" : "<td></td>").join("")}</tr>`; return; }
-    body += `<tr class="${r.custom ? "blk" : ""}"><td class="p"><b>${esc(r.label)}</b>${r.time ? `<span>${esc(r.time)}</span>` : ""}</td>`;
+    body += `<tr class="${r.custom && r.to > r.from ? "blk" : ""}"><td class="p"><b>${esc(r.label)}</b>${r.time ? `<span>${esc(r.time)}</span>` : ""}</td>`;
     DAYS.forEach((d, di) => {
       if (skip.has(i + "|" + di)) return;
       const vs = cellOf(r, di); if (!vs){ body += "<td></td>"; return; }
@@ -1238,7 +1238,14 @@ function ttHTML(t){
 // 선생님별 교시 시각: 비워 둔 칸은 학원 기본 교시 시각을 쓴다
 // 식사 줄: 직접 정한 게 없으면 교시 사이 30분 이상 빈 곳을 점심·저녁으로 자동
 // 시간표 안내 왼쪽 줄: 교과에 따로 정한 교시표가 있으면 그것(엑셀 몇~몇 교시를 한 줄로), 없으면 학원 1~12교시 + 식사 줄
-function customRows(s = subject){ const r = settings.subjects[s].rows; return Array.isArray(r) ? r : r === "base" ? null : (s === "윈터" ? WINTER_ROWS : null); }
+// 기본값: 퀘타 윈터 = 오전·오후 덩어리 + 그 뒤는 학원 기본 교시(8교시~)와 식사 줄 / 의대관 탐구 = 50분 두 교시씩 묶은 100분 구조
+function winterRows(){ const out = WINTER_ROWS.map(r => ({ ...r })), P = settings.periods, meals = mealsOf(), endM = toMin(WINTER_ROWS[WINTER_ROWS.length - 1].end);
+  let last = P.findIndex((x, i) => i >= 7 && toMin(x.start) != null && toMin(x.start) >= endM); if (last < 0) last = 7;
+  for (let p = last; p < NP; p++){ meals.filter(m => m.after === p).forEach(m => { if (m.after > last) out.push({ kind: "meal", label: m.label, start: m.start, end: m.end }); });
+    const x = P[p] || {}; out.push({ kind: "p", label: `${p+1}교시`, start: x.start || "", end: x.end || "", from: p + 1, to: p + 1 }); }
+  return out; }
+function defaultRows(s){ if (s === "윈터") return winterRows(); if (s === "탐구" && acad().key === "의대관") return pairRows(); return null; }
+function customRows(s = subject){ const r = settings.subjects[s].rows; return Array.isArray(r) ? r : r === "base" ? null : defaultRows(s); }
 function layoutRows(name){
   const R = customRows();
   if (R) return R.map(r => r.kind === "meal" ? { kind: "meal", label: r.label, time: r.start || r.end ? `${r.start}~${r.end}` : "" }
@@ -2638,15 +2645,19 @@ function renderTl(){
     ${miss ? `<p class="hint" style="margin:8px 0 0;color:var(--red)">교시표에 없는 엑셀 교시에 수업 칸이 ${miss}개 있어요. 그 칸은 시간표 안내에 나오지 않으니 줄을 추가하거나 범위를 넓혀 주세요.</p>` : ""}`;
 }
 function ownRows(){ const s = sub(); if (!Array.isArray(s.rows)) s.rows = (customRows() || []).map(r => ({ ...r })); return s.rows; }
-function pairRows(){ const P = settings.periods, out = []; const meals = mealsOf();
-  for (let i = 0; i < NP; i += 2){ const a = P[i] || {}, b = P[i+1] || {}; out.push({ kind: "p", label: `${out.filter(r => r.kind === "p").length + 1}교시`, start: a.start || "", end: b.end || a.end || "", from: i + 1, to: Math.min(NP, i + 2) });
-    meals.filter(m => m.after > i && m.after <= i + 2).forEach(m => out.push({ kind: "meal", label: m.label, start: m.start, end: m.end })); }
+function pairRows(){ const P = settings.periods, out = [], meals = mealsOf().filter(m => m.after >= 1 && m.after < NP);
+  // 식사 줄을 넘지 않게 구간을 나눠 두 교시씩 묶고, 남는 한 교시는 그대로
+  let i = 0;
+  while (i < NP){ const pair = i + 1 < NP && !meals.some(m => m.after === i + 1), j = pair ? i + 1 : i, a = P[i] || {}, b = P[j] || {};
+    out.push({ kind: "p", label: `${out.filter(r => r.kind === "p").length + 1}교시`, start: a.start || "", end: b.end || a.end || "", from: i + 1, to: j + 1 });
+    meals.filter(m => m.after === j + 1).forEach(m => out.push({ kind: "meal", label: m.label, start: m.start, end: m.end }));
+    i = j + 1; }
   return out; }
 document.addEventListener("click", e => {
-  const m = e.target.closest("[data-tlmode]"); if (m){ if (m.dataset.tlmode === "own"){ if (!customRows()) sub().rows = pairRows(); else ownRows(); } else sub().rows = "base"; markDirty(); renderTl(); refresh(); return; }
+  const m = e.target.closest("[data-tlmode]"); if (m){ if (m.dataset.tlmode === "own"){ if (!Array.isArray(sub().rows)) sub().rows = (defaultRows(subject) || pairRows()).map(r => ({ ...r })); } else sub().rows = "base"; markDirty(); renderTl(); refresh(); return; }
   const d = e.target.closest("[data-tldel]"); if (d){ ownRows().splice(+d.dataset.tldel, 1); markDirty(); renderTl(); refresh(); return; }
   const a = e.target.closest("[data-tladd]"); if (a){ const k = a.dataset.tladd;
-    if (k === "pair") sub().rows = pairRows(); else if (k === "winter") sub().rows = WINTER_ROWS.map(r => ({ ...r }));
+    if (k === "pair") sub().rows = pairRows(); else if (k === "winter") sub().rows = winterRows();
     else { const R = ownRows(), lastTo = Math.max(0, ...R.filter(r => r.kind !== "meal").map(r => +r.to || 0)); R.push(k === "meal" ? { kind: "meal", label: "식사", start: "", end: "" } : { kind: "p", label: `${R.filter(r => r.kind !== "meal").length + 1}교시`, start: "", end: "", from: Math.min(NP, lastTo + 1), to: Math.min(NP, lastTo + 1) }); }
     markDirty(); renderTl(); refresh(); }
 });

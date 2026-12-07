@@ -634,7 +634,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 
 /* 시간표 안내 */
 .page .mine{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
-.page .mine span{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #00B2BE;border-radius:10px;padding:7px 12px;font-size:14.5px;font-weight:700}
+.page .mine span{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #00B2BE;border-radius:10px;padding:8px 13px;font-size:15px;font-weight:700}
 .page .mine span i{font-style:normal;display:inline-block;width:12px;height:12px;border-radius:3px}
 .page .mine span em{font-style:normal;font-weight:500;color:#5E5E60;font-size:13px}
 .page .mine span .cb{font-size:13px;font-weight:600;color:#007C85;background:#E0F6F7;border-radius:6px;padding:1px 7px}
@@ -662,7 +662,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 .page .tthead{display:flex;gap:20px;align-items:stretch;justify-content:space-between}
 .page .tthead .ttleft{display:flex;flex-direction:column;min-width:0;flex:1}
 .page .tthead .ttleft .mine-box{margin-top:auto}
-.page .tthead .ttleft{flex:0 0 290px;width:290px;min-width:0}
+.page .tthead .ttleft{flex:0 0 265px;width:265px;min-width:0}
 .page .tthead .ttleft:only-child{flex:1 1 auto;width:auto}
 .page .tthead .ttleft h1{white-space:nowrap}
 .page .tthead .ttsched{flex:1 1 0;min-width:0;align-self:flex-start}
@@ -670,26 +670,27 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 .page .ttsched ul{display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));gap:0;margin:0 -14px}
 .page .ttsched ul li{border-top:0!important;padding:2px 14px}
 .page .ttsched ul li+li{border-left:1px solid #BFE9EC}
-.page .ttsched .tn{font-size:13px;line-height:1.5;margin-top:3px;padding-left:1.1em;text-indent:-1.1em}
-.page .ttsched .tg{text-align:center;font-size:14px;font-weight:800;color:#004F55;background:rgba(255,255,255,.65);border-radius:8px;padding:4px 8px;margin-bottom:8px}
+.page .ttsched .tn{font-size:14px;line-height:1.5;margin-top:3px;padding-left:1.1em;text-indent:-1.1em}
+.page .ttsched .tg{text-align:center;font-size:15px;font-weight:800;color:#004F55;background:rgba(255,255,255,.65);border-radius:8px;padding:4px 8px;margin-bottom:8px}
 .page .mine-row{margin:-4px 0 4px}
 .page .mine.stack{flex-direction:column;align-items:flex-start;gap:6px}
-.page .mine.stack span{padding:6px 10px;font-size:13.5px;white-space:nowrap;gap:6px}
+.page .mine.stack span{padding:7px 11px;font-size:14px;gap:4px 6px;max-width:100%;flex-wrap:wrap;box-sizing:border-box}
+.page .mine.stack span>*{white-space:nowrap}
 .page .mine.stack span .cb{font-size:12px}
 .page .mine.stack span em{font-size:12px}
 .page .tthead .ttleft .hello{margin-top:8px!important}
 .page .tthead .ttsched{margin-top:4px}
 .page .ttleft{min-width:0;flex:1}
-.page .ttsched{flex:0 0 430px;background:#E0F6F7;border-radius:14px;padding:14px 16px;margin-bottom:20px}
-.page .ttsched h3{margin:0 0 8px;font-size:14px;font-weight:800;color:#007C85}
+.page .ttsched{flex:0 0 430px;background:#E0F6F7;border-radius:14px;padding:16px 18px;margin-bottom:20px}
+.page .ttsched h3{margin:0 0 10px;font-size:15.5px;font-weight:800;color:#007C85}
 .page .ttsched ul{margin:0;padding:0;list-style:none}
-.page .ttsched li{font-size:13px;line-height:1.5;padding:3px 0;border-top:1px solid #BFE9EC}
+.page .ttsched li{font-size:14px;line-height:1.5;padding:3px 0;border-top:1px solid #BFE9EC}
 .page .ttsched li:first-child{border-top:0}
-.page .ttsched li b{display:block;font-size:12px;color:#007C85;font-weight:700}
+.page .ttsched li b{display:block;font-size:13px;color:#007C85;font-weight:700}
 .page .ttsched li{padding:6px 0}
 .page .ttsched li .tl+.tl{margin-top:4px}
 .page .ttnote{font-size:12.5px;color:#5E5E60;margin:10px 4px 0}
-.page.withnote table.week td{height:40px}
+
 .page.withnote .hello{margin:20px 0 14px}
 .page .ttbox{margin-top:14px;border-radius:14px;padding:14px 18px;background:#F6F8F9}
 .page .ttbox h3{font-size:15px;margin:0 0 8px;font-weight:800}
@@ -723,7 +724,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-28</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-30</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -975,7 +976,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
       </div>
       <p class="hint" style="margin:10px 0 6px" id="ttViewHint">과목별 표시 이름 · 비워 두면 기본 이름으로 돌아가요. 배정 안내문에도 같이 바뀌어요.</p>
       <div class="tv-names" id="ttViewNames"></div>
-      <p class="hint" style="margin:14px 0 6px">반 이름 · 비워 두면 자동 이름(학원명·반 번호 빼고, 고1·고2는 '윈터스쿨 예비고1·고2', 시즌Z는 '시즌 Zero')으로 나와요. 모든 교과에 똑같이 적용돼요.</p>
+      <p class="hint" style="margin:14px 0 6px">반 이름 · 비워 두면 자동 이름(학원명·반 번호 빼고, 고1·고2는 '윈터스쿨 고1 과정'·'윈터스쿨 고1·고2 과정', 시즌Z는 '시즌 Zero')으로 나와요. 모든 교과에 똑같이 적용돼요.</p>
       <div class="tv-names" id="ttViewBans"></div>
     </div>
   </details>
@@ -1135,8 +1136,8 @@ function setBl(name, set){ work.blocked[subject][name] = [...set]; }
 /* ---------- 반·과목 ---------- */
 // 배정 단위 키: 과정|반|과목코드  (자율선택은 반이 빈칸)
 function banLabel(b){ return `${b.group} ${b.name}`.trim(); }
-// 안내문·시간표에 보이는 반 이름: 직접 적은 이름이 있으면 그것, 없으면 학원명 빼고 고1·고2 → 윈터 예비고1·고2
-function banAuto(label){ let s = String(label || "").replace(/^\s*(퀘타|의대관)\s+/, "").trim(); if (/^고[123]/.test(s)) s = "윈터스쿨 예비" + s.replace(/\s*\(\s*\d+\s*\)\s*$/, ""); s = s.replace(/시즌\s*Z(?!ero)/gi, "시즌 Zero"); return s || String(label || ""); }
+// 안내문·시간표에 보이는 반 이름: 직접 적은 이름이 있으면 그것, 없으면 학원명 빼고 고1·고2 → 윈터스쿨 고1 과정
+function banAuto(label){ let s = String(label || "").replace(/^\s*(퀘타|의대관)\s+/, "").trim(); if (/^고[123]/.test(s)) s = "윈터스쿨 " + s.replace(/\s*\(\s*\d+\s*\)\s*$/, "").replace(/^(고\d(?:\s*[·,]\s*고\d)*)/, "$1 과정"); s = s.replace(/시즌\s*Z(?!ero)/gi, "시즌 Zero"); return s || String(label || ""); }
 // 시간표 칸: '윈터스쿨 …' / '시즌 Zero …'는 프로그램 이름을 맨 위 줄로
 function cellLines(s){ return esc(s).replace(/^(윈터스쿨|시즌 Zero)\s+/, "$1<br>"); }
 function banShow(label){ if (!label) return ""; const o = ((settings.ttView || {}).banNames || {})[label]; return (o && o.trim()) || banAuto(label); }
@@ -1225,7 +1226,12 @@ function fitPage(page){
     if (h > limit){ tb.classList.add("compact"); rh = 18;
       for (let k = 0; k < 5; k++){ tb.style.setProperty("--rh", rh.toFixed(2) + "px"); h = inner.scrollHeight; if (h <= limit) { rh = Math.min(40, rh + (limit - h - 4) / units); tb.style.setProperty("--rh", rh.toFixed(2) + "px"); h = inner.scrollHeight; if (h > limit){ rh = 18; tb.style.setProperty("--rh", "18px"); h = inner.scrollHeight; } break; } break; } }
   }
-  if (h > limit){ const k = limit / h; inner.style.transform = `scale(${k})`; inner.style.width = (100 / k) + "%"; }
+  const ttb = inner.querySelector(".ttb"); if (ttb){ ttb.style.transform = ""; ttb.style.width = ""; ttb.style.marginBottom = ""; }
+  if (h > limit && ttb){ const top = h - ttb.offsetHeight; let k = 1;
+    for (let n = 0; n < 4; n++){ ttb.style.width = (100 / k) + "%"; const bh = ttb.offsetHeight; k = Math.max(0.6, Math.min(1, (limit - top - 2) / bh)); ttb.style.width = (100 / k) + "%"; const bh2 = ttb.offsetHeight; if (Math.abs(bh2 * k - (limit - top)) < 6 || bh2 * k <= limit - top) { ttb.style.transformOrigin = "top left"; ttb.style.transform = `scale(${k})`; ttb.style.marginBottom = (-(1 - k) * bh2) + "px"; break; } }
+    if (!ttb.style.transform){ const bh = ttb.offsetHeight; ttb.style.transformOrigin = "top left"; ttb.style.transform = `scale(${k})`; ttb.style.marginBottom = (-(1 - k) * bh) + "px"; }
+    h = inner.scrollHeight; }
+  else if (h > limit){ const k = limit / h; inner.style.transform = `scale(${k})`; inner.style.width = (100 / k) + "%"; }
 }
 function groupsOf(bans){ const g = []; bans.forEach(b => { let x = g.find(y => y.name === b.group); if (!x) g.push(x = { name: b.group, bans: [] }); x.bans.push(b); }); return g; }
 
@@ -1327,10 +1333,11 @@ function ttHTML(t){
       ${tops.length ? `<div class="ttsched" style="--cols:${Math.min(3, topG.length)}"><h3>주요 일정</h3><ul>${groupsHTML(topG)}</ul></div>` : ""}
     </div>${below ? `<div class="mine-row"><div class="label">나의 수업</div><div class="mine">${chips}</div></div>` : ""}<div>
     </div>
-    <table class="week"${subject === "윈터" ? ' data-maxrh="61"' : ""}><thead><tr><th class="p"></th>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>
+    <div class="ttb"><table class="week"${subject === "윈터" ? ' data-maxrh="61"' : ""}><thead><tr><th class="p"></th>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>
     ${plan.length ? (() => { const PG = topGroups(sub().ttPlan); return `<div class="ttbox plan"><h3>${esc(subject)} 선택 수업 구성</h3><ul class="pg" style="--cols:${Math.min(3, PG.length)}">${groupsHTML(PG)}</ul></div>`; })() : ""}
     ${notes.length ? `<div class="ttbox"><h3>안내 사항</h3><ul>${notes.map(l => `<li>${esc(l.replace(/^[-·•※▶]\s*/,""))}</li>`).join("")}</ul></div>` : ""}
     ${plan.length ? "" : `<div class="ttbox plan tt-spacer" aria-hidden="true"><h3>선택 수업 구성</h3><ul class="pg" style="--cols:2"><li><div class="tg">칸</div><div class="tl">과목, 과목, 과목</div></li><li><div class="tg">칸</div><div class="tl">과목</div></li></ul></div>`}
+  </div>
   </div>${footHTML()}</div>`;
 }
 

@@ -654,7 +654,8 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 .page .tthead{display:flex;gap:20px;align-items:stretch;justify-content:space-between}
 .page .tthead .ttleft{display:flex;flex-direction:column;min-width:0;flex:1}
 .page .tthead .ttleft .mine-box{margin-top:auto}
-.page .tthead .ttleft{flex:0 0 270px;width:270px;min-width:0}
+.page .tthead .ttleft{flex:0 0 290px;width:290px;min-width:0}
+.page .tthead .ttleft:only-child{flex:1 1 auto;width:auto}
 .page .tthead .ttleft h1{white-space:nowrap}
 .page .tthead .ttsched{flex:1 1 0;min-width:0;align-self:flex-start}
 .page .ttsched h3{text-align:center}
@@ -665,7 +666,9 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 .page .ttsched .tg{text-align:center;font-size:14px;font-weight:800;color:#004F55;background:rgba(255,255,255,.65);border-radius:8px;padding:4px 8px;margin-bottom:8px}
 .page .mine-row{margin:-4px 0 4px}
 .page .mine.stack{flex-direction:column;align-items:flex-start;gap:6px}
-.page .mine.stack span{padding:6px 12px}
+.page .mine.stack span{padding:6px 10px;font-size:13.5px;white-space:nowrap;gap:6px}
+.page .mine.stack span .cb{font-size:12px}
+.page .mine.stack span em{font-size:12px}
 .page .tthead .ttleft .hello{margin-top:8px!important}
 .page .tthead .ttsched{margin-top:4px}
 .page .ttleft{min-width:0;flex:1}
@@ -711,7 +714,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-19</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-20</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -1259,11 +1262,17 @@ function noticeHTML(t){
 // 시간표 안내 색: 윈터(고1·고2 반) / 시즌제로(그 밖) 두 가지만
 function ttColor(key){ const ban = String(key || "").split("|")[1] || ""; return /고[12]/.test(ban.replace(/고3/g, "")) || subject === "윈터" ? "#7E8CC6" : "#00B2BE"; }
 function colorOf(t, key){ const i = t.items.findIndex(x => unitKey(x) === key); return i < 0 ? "#9A9A9C" : COLORS[i % COLORS.length]; }
+// 윈터·시즌제로를 함께 맡은 선생님: 교과 탭 시간표에 윈터 수업도 함께 (윈터 탭에서는 빠짐)
+function winterOf(name){ if (subject === "윈터") return null; const w = parseRosterFor("윈터").list.find(x => x.name === name); return w && w.items.length ? { items: w.items, tt: (work.timetable["윈터"] || {})[name] || {} } : null; }
+function otherSubjNames(){ const s = new Set(); SUBJECTS.filter(x => x !== "윈터").forEach(x => parseRosterFor(x).list.forEach(tc => { if (tc.items.length) s.add(tc.name); })); return s; }
+function docIdx(){ const all = teachers.map((_, i) => i); if (subject !== "윈터") return all; const o = otherSubjNames(); const v = all.filter(i => !o.has(teachers[i].name)); return v; }
+function winterRealTime(from, to){ const R = customRows("윈터") || []; const r = R.find(x => x.kind !== "meal" && (+x.from - 1) <= from && to <= (+x.to - 1)); return r && (r.start || r.end) ? `${r.start}~${r.end}` : ""; }
 function ttHTML(t){
-  const c = settings.common, tt = ttOf(t.name);
-  const byKey = Object.fromEntries(t.items.map(x => [unitKey(x), x]));
+  const c = settings.common, W = winterOf(t.name), tt = W ? { ...W.tt, ...ttOf(t.name) } : ttOf(t.name);
+  const allItems = W ? [...t.items, ...W.items] : t.items;
+  const byKey = Object.fromEntries(allItems.map(x => [unitKey(x), x]));
   const V = ttView();
-  const chips = t.items.map(x => `<span data-edc="${esc(x.course)}" data-edb="${esc(x.ban || "")}" data-edk="${esc(x.code)}"><i style="background:${ttColor(unitKey(x))}"></i>${esc(unitText(x))}${V.showBan ? (x.ban ? `<small class="cb">${esc(banShow(x.ban))}</small>` : (x.kind === "free" ? `<small class="cb">자율선택</small>` : "")) : ""}${V.showHours ? `<em>주 ${esc(x.hours)}시간</em>` : ""}</span>`).join("")
+  const chips = allItems.map(x => `<span data-edc="${esc(x.course)}" data-edb="${esc(x.ban || "")}" data-edk="${esc(x.code)}"><i style="background:${ttColor(unitKey(x))}"></i>${esc(unitText(x))}${V.showBan ? (x.ban ? `<small class="cb">${esc(banShow(x.ban))}</small>` : (x.kind === "free" ? `<small class="cb">자율선택</small>` : "")) : ""}${V.showHours ? `<em>주 ${esc(x.hours)}시간</em>` : ""}</span>`).join("")
     || `<span style="border-color:#C0392B;color:#C0392B">배정된 수업이 없어요</span>`;
   const ST = sub().slotTimes || {}, rows = layoutRows(t.name);
   // 줄마다·요일마다 들어갈 수업(그 줄이 덮는 엑셀 교시 중 첫 수업)
@@ -1282,13 +1291,13 @@ function ttHTML(t){
       const v = vs[0], n = span[i + "|" + di] || 1, last = rows[i + n - 1];
       const x = byKey[v], [, ban, code] = v.split("|"), subj = unitText(x, code), place = banShow(ban) || (x && x.kind === "free" ? "자율선택" : "");
       const top = !V.showBan || !place ? subj : V.order === "ban" ? place : subj, sub2 = !V.showBan || !place ? "" : V.order === "ban" ? subj : place;
-      const tk = slotTimeKey(ban, code, r.from, last.to - r.from + 1), real = ST[tk];
+      const tk = slotTimeKey(ban, code, r.from, last.to - r.from + 1), real = ST[tk] || (W && !ttOf(t.name)[slotKey(di, r.from)] && W.tt[slotKey(di, r.from)] === v ? winterRealTime(r.from, last.to) : "");
       const more = vs.length > 1 ? `<span class="tm">외 ${vs.length - 1}개 수업</span>` : "";
       body += `<td class="on${real ? " real" : ""}" data-edt="${esc(tk)}" data-edn="${esc(`${d} ${r.label}${n > 1 ? "~" + last.label : ""}`)}" rowspan="${n}" style="background:${ttColor(v)}" data-edc="${esc(v.split("|")[0])}" data-edb="${esc(ban)}" data-edk="${esc(code)}"><b>${esc(top)}</b>${sub2 ? `<b>${esc(sub2)}</b>` : ""}${real ? `<span class="tm">${esc(real)}</span>` : ""}${more}</td>`;
     });
     body += "</tr>";
   });
-  const plan = lines(sub().ttPlan), notes = lines(commonNote()), tops = lines(c.ttTop), topG = topGroups(c.ttTop), below = false, stack = t.items.length >= 2;
+  const plan = lines(sub().ttPlan), notes = lines(commonNote()), tops = lines(c.ttTop), topG = topGroups(c.ttTop), below = false, stack = allItems.length >= 2;
   return `<div class="page${notes.length ? " withnote" : ""}"><div class="in">
     ${topHTML(String(c.title||"").replace(/수업 배정 안내/, "수업 시간표 안내"))}
     <div class="tthead"><div class="ttleft">
@@ -1377,7 +1386,7 @@ function renderStage(kind){
   if (!isN) $("actT").hidden = !teachers.length;
   if (!teachers.length){ wrap.innerHTML=""; wrap.style.height=""; empty.hidden=false; bar.hidden=true; return; }
   empty.hidden = true; bar.hidden = false;
-  let cur = Math.min(isN ? curN : curT, teachers.length - 1); if (isN) curN = cur; else curT = cur;
+  let cur = Math.min(isN ? curN : curT, teachers.length - 1); const VI = docIdx(); if (VI.length && !VI.includes(cur)) cur = VI[0]; if (isN) curN = cur; else curT = cur;
   const t = teachers[cur];
   wrap.innerHTML = `<div class="sheet-scale">${isN ? noticeHTML(t) : ttHTML(t)}</div>`;
   const sc = wrap.firstElementChild; fitPage(sc.querySelector(".page"));
@@ -1390,15 +1399,15 @@ function renderStage(kind){
   const who = $(isN ? "whoN" : "whoT"); who.textContent = `${t.name} 선생님${note}`; who.style.color = note ? "var(--red)" : "";
   if (!isN){ const a = document.activeElement; if (a && a.tagName === "INPUT" && a.closest("#tpBody")) renderTpMeta(); else renderTPeriods(t); }
   const jump = $(isN ? "jumpN" : "jumpT");
-  jump.innerHTML = teachers.map((x,i) => `<option value="${i}">${esc(x.name)} (${i+1}/${teachers.length})</option>`).join(""); jump.value = String(cur);
-  bar.querySelector('[data-nav$="-1"]').disabled = cur === 0; bar.querySelector('[data-nav$="+1"]').disabled = cur === teachers.length - 1;
+  jump.innerHTML = VI.map((i, k) => `<option value="${i}">${esc(teachers[i].name)} (${k+1}/${VI.length})</option>`).join(""); jump.value = String(cur);
+  bar.querySelector('[data-nav$="-1"]').disabled = VI.indexOf(cur) <= 0; bar.querySelector('[data-nav$="+1"]').disabled = VI.indexOf(cur) >= VI.length - 1;
   if (typeof renderDocList === "function") renderDocList();
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-nav]"); if (!b) return;
-  const dir = b.dataset.nav.endsWith("+1") ? 1 : -1;
-  if (b.dataset.nav[0] === "n"){ curN = Math.max(0, Math.min(teachers.length-1, curN+dir)); renderStage("notice"); }
-  else { curT = Math.max(0, Math.min(teachers.length-1, curT+dir)); renderStage("tt"); }
+  const dir = b.dataset.nav.endsWith("+1") ? 1 : -1, VI = docIdx(), mv = c => VI[Math.max(0, Math.min(VI.length - 1, VI.indexOf(c) + dir))] ?? c;
+  if (b.dataset.nav[0] === "n"){ curN = mv(curN); renderStage("notice"); }
+  else { curT = mv(curT); renderStage("tt"); }
 });
 $("btnFit").addEventListener("click", () => { fitMode = !fitMode; try { localStorage.setItem("quetta-assign:fit", fitMode ? "1" : "0"); } catch (e) {} renderFitBtn(); refresh(); });
 renderFitBtn();
@@ -2862,11 +2871,13 @@ $("dropTt").addEventListener("keydown", e => { if (e.key === "Enter" || e.key ==
 function renderDocList(){
   if ($("vDoc").hidden) return;
   const q = norm($("docSearch").value), isN = view === "notice", cur = isN ? curN : curT;
-  $("docList").innerHTML = teachers.map((t, i) => ({ t, i })).filter(x => !q || norm(x.t.name).includes(q)).map(({ t, i }) => {
+  const vis = new Set(docIdx()), hid = teachers.length - vis.size;
+  $("docList").innerHTML = (teachers.map((t, i) => ({ t, i })).filter(x => vis.has(x.i) && (!q || norm(x.t.name).includes(q))).map(({ t, i }) => {
     const h = t.items.reduce((a, x) => a + (Number(x.hours) || 0), 0);
     const warn = isN ? t.issues.length : t.items.filter(x => countOf(t, unitKey(x)) !== x.hours).length;
     return `<button type="button" class="dl${i === cur ? " on" : ""}" data-ti="${i}"><span>${esc(t.name)}</span><small class="${warn ? "w" : ""}">${warn ? "확인 " + warn : h + "시간"}</small></button>`;
-  }).join("") || `<p class="hint" style="margin:6px 4px">${teachers.length ? "찾는 선생님이 없어요." : "아직 선생님이 없어요."}</p>`;
+  }).join("") || `<p class="hint" style="margin:6px 4px">${teachers.length ? "찾는 선생님이 없어요." : "아직 선생님이 없어요."}</p>`)
+    + (hid ? `<p class="hint" style="margin:10px 4px 0">시즌제로 수업도 맡은 ${hid}명은 해당 교과 탭 시간표에 윈터 수업이 함께 나와요.</p>` : "");
 }
 $("docSearch").addEventListener("input", renderDocList);
 $("docList").addEventListener("click", e => { const b = e.target.closest("[data-ti]"); if (!b) return; curN = curT = +b.dataset.ti; renderStage(view === "notice" ? "notice" : "tt"); });
@@ -3138,15 +3149,16 @@ document.querySelectorAll("[data-pdf]").forEach(btn => btn.addEventListener("cli
   try {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     const { jsPDF } = window.jspdf, zip = mode === "zip" ? new window.JSZip() : null, one = mode === "one" ? new jsPDF({ unit:"mm", format:"a4" }) : null;
-    for (let i=0;i<teachers.length;i++){
-      const t = teachers[i]; label.textContent = `만드는 중 ${i+1}/${teachers.length}`;
+    const PL = docIdx().map(i => teachers[i]);
+    for (let i=0;i<PL.length;i++){
+      const t = PL[i]; label.textContent = `만드는 중 ${i+1}/${PL.length}`;
       const img = (await pageCanvas(kind === "notice" ? noticeHTML(t) : ttHTML(t))).toDataURL("image/jpeg", 0.92);
       if (zip){ const pdf = new jsPDF({ unit:"mm", format:"a4" }); pdf.addImage(img,"JPEG",0,0,210,297); zip.file(safeFile(kind === "tt" ? `${t.name} 선생님.pdf` : `${prefix}_${subject}_${t.name}.pdf`), pdf.output("blob")); }
       else { if (i>0) one.addPage("a4","portrait"); one.addImage(img,"JPEG",0,0,210,297); }
     }
-    if (zip){ label.textContent = "압축하는 중"; download(await zip.generateAsync({ type:"blob" }), safeFile(`${prefix}_${subject}_${teachers.length}명.zip`)); }
-    else download(one.output("blob"), safeFile(`${prefix}_${subject}_전체_${teachers.length}명.pdf`));
-    notify("PDF를 저장했어요", [`${subject} 선생님 ${teachers.length}명`], ["다운로드 폴더를 확인해 주세요. 공용 PC라면 사용 후 정리해 주세요."]);
+    if (zip){ label.textContent = "압축하는 중"; download(await zip.generateAsync({ type:"blob" }), safeFile(`${prefix}_${subject}_${PL.length}명.zip`)); }
+    else download(one.output("blob"), safeFile(`${prefix}_${subject}_전체_${PL.length}명.pdf`));
+    notify("PDF를 저장했어요", [`${subject} 선생님 ${PL.length}명`], ["다운로드 폴더를 확인해 주세요. 공용 PC라면 사용 후 정리해 주세요."]);
   } catch(err){ console.error(err); notify("PDF를 만들지 못했어요", [], ["다시 시도해 주세요."]); }
   finally { btn.removeAttribute("aria-busy"); btn.disabled = false; label.textContent = old; $("renderArea").innerHTML = ""; }
 }));

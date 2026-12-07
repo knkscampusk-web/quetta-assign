@@ -723,7 +723,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-29</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-38</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -1318,7 +1318,7 @@ function ttHTML(t){
     });
     body += "</tr>";
   });
-  const plan = lines(sub().ttPlan), notes = lines(commonNote()), tops = lines(c.ttTop), topG = topGroups(c.ttTop), below = false, stack = allItems.length >= 2;
+  const plan = lines(sub().ttPlan), notes = lines(subject === "윈터" ? (sub().ttNote || "") : commonNote()), tops = lines(c.ttTop), topG = topGroups(c.ttTop), below = false, stack = allItems.length >= 2;
   return `<div class="page${notes.length ? " withnote" : ""}"><div class="in">
     ${topHTML(String(c.title||"").replace(/수업 배정 안내/, "수업 시간표 안내"))}
     <div class="tthead"><div class="ttleft">
@@ -2788,8 +2788,8 @@ $("tlBody").addEventListener("change", e => { const i = e.target.dataset.tli; if
   else { r[k] = +e.target.value; if (k === "from" && r.to < r.from) r.to = r.from; if (k === "to" && r.from > r.to) r.from = r.to; }
   markDirty(); renderTl(); refresh(); });
 // 하단 안내 사항: 모든 교과 공통 (예전에 교과별로 적은 내용은 가장 많이 쓰인 것을 처음 값으로)
-function commonNote(){ const c = settings.common; if (typeof c.ttNoteAll !== "string"){ const cnt = new Map(); SUBJECTS.forEach(s => { const v = (settings.subjects[s].ttNote || "").trim(); if (v) cnt.set(v, (cnt.get(v) || 0) + 1); }); c.ttNoteAll = [...cnt.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || ""; } return c.ttNoteAll; }
-function renderTtNote(){ renderTtView(); renderTl(); $("cTtNote").value = commonNote(); $("cTtPlan").value = sub().ttPlan || ""; $("ttPlanTitle").textContent = `${subject} 선택 수업 구성 · 안내 사항 위`;  $("ttPlanMeta").textContent = `${subject} 선생님 시간표에만 들어가요`; $("ttNoteTitle").textContent = "안내 사항 · 시간표 아래"; $("ttNoteMeta").textContent = "모든 교과 선생님 시간표에 똑같이 들어가요"; }
+function commonNote(){ const c = settings.common; if (typeof c.ttNoteAll !== "string"){ const cnt = new Map(); SUBJECTS.filter(s => s !== "윈터").forEach(s => { const v = (settings.subjects[s].ttNote || "").trim(); if (v) cnt.set(v, (cnt.get(v) || 0) + 1); }); c.ttNoteAll = [...cnt.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || ""; } return c.ttNoteAll; }
+function renderTtNote(){ renderTtView(); renderTl(); $("cTtNote").value = subject === "윈터" ? (sub().ttNote || "") : commonNote(); $("cTtPlan").value = sub().ttPlan || ""; $("ttPlanTitle").textContent = `${subject} 선택 수업 구성 · 안내 사항 위`;  $("ttPlanMeta").textContent = `${subject} 선생님 시간표에만 들어가요`; $("ttNoteTitle").textContent = subject === "윈터" ? "윈터 안내 사항 · 시간표 아래" : "안내 사항 · 시간표 아래"; $("ttNoteMeta").textContent = subject === "윈터" ? "윈터 탭 선생님 시간표에만 들어가요" : "윈터를 뺀 모든 교과 선생님 시간표에 똑같이 들어가요"; }
 $("cTtPlan").addEventListener("input", e => { sub().ttPlan = e.target.value; markDirty(); scheduleRefresh(); });
 $("ttPlanFill").addEventListener("click", async () => {
   // 반(구분)별로 과목 이름을 모아 한 줄씩
@@ -2801,7 +2801,7 @@ $("ttPlanFill").addEventListener("click", async () => {
   if ((sub().ttPlan || "").trim() && !(await ask("지금 적힌 선택 수업 구성을 바꿀까요?", ["시간표에 있는 과목으로 새로 채워요."], "바꾸기"))) return;
   sub().ttPlan = text; $("cTtPlan").value = text; markDirty(); refresh();
 });
-$("cTtNote").addEventListener("input", e => { settings.common.ttNoteAll = e.target.value; markDirty(); scheduleRefresh(); });
+$("cTtNote").addEventListener("input", e => { if (subject === "윈터") sub().ttNote = e.target.value; else settings.common.ttNoteAll = e.target.value; markDirty(); scheduleRefresh(); });
 
 /* ---------- 새로 고침 ---------- */
 function refreshSide(){

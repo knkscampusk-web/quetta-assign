@@ -654,6 +654,17 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 .page .tthead{display:flex;gap:20px;align-items:stretch;justify-content:space-between}
 .page .tthead .ttleft{display:flex;flex-direction:column;min-width:0;flex:1}
 .page .tthead .ttleft .mine-box{margin-top:auto}
+.page .tthead .ttleft{flex:0 0 auto;min-width:250px;max-width:300px}
+.page .tthead .ttleft h1{white-space:nowrap}
+.page .tthead .ttsched{flex:1 1 0;min-width:0;align-self:flex-start}
+.page .ttsched h3{text-align:center}
+.page .ttsched ul{display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));gap:0;margin:0 -14px}
+.page .ttsched ul li{border-top:0!important;padding:2px 14px}
+.page .ttsched ul li+li{border-left:1px solid #BFE9EC}
+.page .ttsched .tg{text-align:center;font-size:14px;font-weight:800;color:#004F55;background:rgba(255,255,255,.65);border-radius:8px;padding:4px 8px;margin-bottom:8px}
+.page .mine-row{margin:-4px 0 4px}
+.page .mine.stack{flex-direction:column;align-items:flex-start;gap:6px}
+.page .mine.stack span{padding:6px 12px}
 .page .tthead .ttleft .hello{margin-top:8px!important}
 .page .tthead .ttsched{margin-top:4px}
 .page .ttleft{min-width:0;flex:1}
@@ -686,7 +697,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-7</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-11</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -922,7 +933,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
   <details class="panel ttnote-edit" open>
     <summary><span>공통 안내 · 오른쪽 위</span><span class="meta">모든 교과 선생님 시간표에 똑같이 들어가요</span></summary>
     <div class="panel-body">
-      <textarea class="t" id="cTtTop" data-common="ttTop" rows="3" placeholder="'제목: 내용'으로 적으면 제목이 굵게 나와요. 빈 줄을 넣으면 거기서 묶음이 나뉘어요.&#10;예) 윈터 입소: 2026년 12월 31일(목)&#10;수업 기간: 1월 1일(금) ~ 1월 29일(금)&#10;&#10;시즌 Zero 입소: 2027년 1월 8일(금)"></textarea>
+      <textarea class="t" id="cTtTop" data-common="ttTop" rows="3" placeholder="빈 줄로 묶음(칸)을 나눠요. 묶음 첫 줄에 ':' 없이 쓰면 그 칸의 제목이 돼요.&#10;예) 윈터&#10;입소: 2026년 12월 31일(목)&#10;수업 기간: 1월 1일(금) ~ 1월 29일(금)&#10;&#10;시즌 Zero&#10;입소: 2027년 1월 8일(금)"></textarea>
     </div>
   </details>
   <details class="panel ttnote-edit" id="ttViewPanel">
@@ -1161,7 +1172,13 @@ function footHTML(){ const c = settings.common; return `<div class="foot"><p>${e
 function fitPage(page){
   const inner = page.querySelector(".in"); inner.style.transform = ""; inner.style.width = "";
   const foot = page.querySelector(".foot"); const limit = 1123 - (foot ? foot.offsetHeight + 44 : 20);
-  const h = inner.scrollHeight;
+  let h = inner.scrollHeight;
+  // 시간표 안내: 남는 여백만큼 교시 줄 높이를 늘려 페이지를 채움 (줄마다 최대 48px)
+  const rows = [...inner.querySelectorAll("table.week tbody tr:not(.meal)")];
+  rows.forEach(r => r.style.height = "");
+  if (rows.length){ h = inner.scrollHeight; const room = limit - h - 8; if (room > 10){ const base = rows.map(r => r.offsetHeight); let add = Math.min(48, room / rows.length);
+      for (let k = 0; k < 4; k++){ rows.forEach((r, i) => r.style.height = (base[i] + add) + "px"); h = inner.scrollHeight; if (h <= limit || add <= 0) break; add = Math.max(0, add - (h - limit) / rows.length - 1); }
+      if (h > limit){ rows.forEach(r => r.style.height = ""); h = inner.scrollHeight; } } }
   if (h > limit){ const k = limit / h; inner.style.transform = `scale(${k})`; inner.style.width = (100 / k) + "%"; }
 }
 function groupsOf(bans){ const g = []; bans.forEach(b => { let x = g.find(y => y.name === b.group); if (!x) g.push(x = { name: b.group, bans: [] }); x.bans.push(b); }); return g; }
@@ -1248,13 +1265,15 @@ function ttHTML(t){
     });
     body += "</tr>";
   });
-  const notes = lines(sub().ttNote), tops = lines(c.ttTop);
+  const notes = lines(sub().ttNote), tops = lines(c.ttTop), topG = topGroups(c.ttTop), below = false, stack = t.items.length >= 2;
   return `<div class="page${notes.length ? " withnote" : ""}"><div class="in">
     ${topHTML(String(c.title||"").replace(/수업 배정 안내/, "수업 시간표 안내"))}
     <div class="tthead"><div class="ttleft">
       <div class="hello" style="margin:24px 0 18px"><h1>${esc(t.name)} 선생님</h1><p>${esc(subject)} · 수업 시간표를 안내드립니다.</p></div>
-      <div class="mine-box"><div class="label">나의 수업</div><div class="mine">${chips}</div></div></div>
-      ${tops.length ? `<div class="ttsched"><h3>주요 일정</h3><ul>${topGroups(c.ttTop).map(g => `<li>${g.map(l => { const s = l.replace(/^[-·•※▶]\s*/,""), m = s.match(/^([^:：]{1,16})[:：]\s*(.+)$/); return `<div class="tl">${m ? `<b>${esc(m[1])}</b>${esc(m[2])}` : esc(s)}</div>`; }).join("")}</li>`).join("")}</ul></div>` : ""}
+      ${below ? "" : `<div class="mine-box"><div class="label">나의 수업</div><div class="mine${stack ? " stack" : ""}">${chips}</div></div>`}</div>
+      ${tops.length ? `<div class="ttsched" style="--cols:${Math.min(3, topG.length)}"><h3>주요 일정</h3><ul>${topG.map(g => { const head = g.length > 1 && !/[:：]/.test(g[0]) ? g[0] : ""; const rows = head ? g.slice(1) : g;
+        return `<li>${head ? `<div class="tg">${esc(head)}</div>` : ""}${rows.map(l => { const s = l.replace(/^[-·•※▶]\s*/,""), m = s.match(/^([^:：]{1,16})[:：]\s*(.+)$/); return `<div class="tl">${m ? `<b>${esc(m[1])}</b>${esc(m[2])}` : esc(s)}</div>`; }).join("")}</li>`; }).join("")}</ul></div>` : ""}
+    </div>${below ? `<div class="mine-row"><div class="label">나의 수업</div><div class="mine">${chips}</div></div>` : ""}<div>
     </div>
     <table class="week"><thead><tr><th class="p"></th>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>
     ${notes.length ? `<div class="ttbox"><h3>안내 사항</h3><ul>${notes.map(l => `<li>${esc(l.replace(/^[-·•※▶]\s*/,""))}</li>`).join("")}</ul></div>` : ""}
@@ -3079,7 +3098,7 @@ document.querySelectorAll("[data-pdf]").forEach(btn => btn.addEventListener("cli
     for (let i=0;i<teachers.length;i++){
       const t = teachers[i]; label.textContent = `만드는 중 ${i+1}/${teachers.length}`;
       const img = (await pageCanvas(kind === "notice" ? noticeHTML(t) : ttHTML(t))).toDataURL("image/jpeg", 0.92);
-      if (zip){ const pdf = new jsPDF({ unit:"mm", format:"a4" }); pdf.addImage(img,"JPEG",0,0,210,297); zip.file(safeFile(`${prefix}_${subject}_${t.name}.pdf`), pdf.output("blob")); }
+      if (zip){ const pdf = new jsPDF({ unit:"mm", format:"a4" }); pdf.addImage(img,"JPEG",0,0,210,297); zip.file(safeFile(kind === "tt" ? `${t.name} 선생님.pdf` : `${prefix}_${subject}_${t.name}.pdf`), pdf.output("blob")); }
       else { if (i>0) one.addPage("a4","portrait"); one.addImage(img,"JPEG",0,0,210,297); }
     }
     if (zip){ label.textContent = "압축하는 중"; download(await zip.generateAsync({ type:"blob" }), safeFile(`${prefix}_${subject}_${teachers.length}명.zip`)); }

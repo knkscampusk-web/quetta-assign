@@ -715,7 +715,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-24</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-25</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -1277,7 +1277,8 @@ function ttHTML(t){
   const allItems = W ? [...t.items, ...W.items] : t.items;
   const byKey = Object.fromEntries(allItems.map(x => [unitKey(x), x]));
   const V = ttView();
-  const chips = allItems.map(x => `<span data-edc="${esc(x.course)}" data-edb="${esc(x.ban || "")}" data-edk="${esc(x.code)}"><i style="background:${ttColor(unitKey(x))}"></i>${esc(unitText(x))}${V.showBan ? (x.ban ? `<small class="cb">${esc(banShow(x.ban))}</small>` : (x.kind === "free" ? `<small class="cb">자율선택</small>` : "")) : ""}${V.showHours ? `<em>주 ${esc(x.hours)}시간</em>` : ""}</span>`).join("")
+  const wSet = new Set(W ? W.items.map(unitKey) : []), ownK = new Set(t.items.map(unitKey));
+  const chips = allItems.map(x => `<span data-eds="${!ownK.has(unitKey(x)) && wSet.has(unitKey(x)) ? "윈터" : esc(subject)}" data-edc="${esc(x.course)}" data-edb="${esc(x.ban || "")}" data-edk="${esc(x.code)}"><i style="background:${ttColor(unitKey(x))}"></i>${esc(unitText(x))}${V.showBan ? (x.ban ? `<small class="cb">${esc(banShow(x.ban))}</small>` : (x.kind === "free" ? `<small class="cb">자율선택</small>` : "")) : ""}${V.showHours ? `<em>주 ${esc(x.hours)}시간</em>` : ""}</span>`).join("")
     || `<span style="border-color:#C0392B;color:#C0392B">배정된 수업이 없어요</span>`;
   const ST = sub().slotTimes || {}, rows = layoutRows(t.name);
   // 줄마다·요일마다 들어갈 수업(그 줄이 덮는 엑셀 교시 중 첫 수업)
@@ -1298,7 +1299,7 @@ function ttHTML(t){
       const top = !V.showBan || !place ? subj : V.order === "ban" ? place : subj, sub2 = !V.showBan || !place ? "" : V.order === "ban" ? subj : place;
       const tk = slotTimeKey(ban, code, r.from, last.to - r.from + 1), real = ST[tk];
       const more = vs.length > 1 ? `<span class="tm">외 ${vs.length - 1}개 수업</span>` : "";
-      body += `<td class="on${real ? " real" : ""}" data-edt="${esc(tk)}" data-edn="${esc(`${d} ${r.label}${n > 1 ? "~" + last.label : ""}`)}" rowspan="${n}" style="background:${ttColor(v)}" data-edc="${esc(v.split("|")[0])}" data-edb="${esc(ban)}" data-edk="${esc(code)}"><b>${cellLines(top)}</b>${sub2 ? `<b>${cellLines(sub2)}</b>` : ""}${real ? `<span class="tm">${esc(real)}</span>` : ""}${more}</td>`;
+      body += `<td class="on${real ? " real" : ""}" data-edt="${esc(tk)}" data-edn="${esc(`${d} ${r.label}${n > 1 ? "~" + last.label : ""}`)}" rowspan="${n}" style="background:${ttColor(v)}" data-eds="${W && !ttOf(t.name)[slotKey(di, r.from)] && W.tt[slotKey(di, r.from)] === v ? "윈터" : esc(subject)}" data-edc="${esc(v.split("|")[0])}" data-edb="${esc(ban)}" data-edk="${esc(code)}"><b>${cellLines(top)}</b>${sub2 ? `<b>${cellLines(sub2)}</b>` : ""}${real ? `<span class="tm">${esc(real)}</span>` : ""}${more}</td>`;
     });
     body += "</tr>";
   });
@@ -2697,10 +2698,10 @@ function renderTtBans(){ const box = $("ttViewBans"); if (!box) return; const na
 $("ttViewBans").addEventListener("input", e => { const l = e.target.dataset.tvban; if (l == null) return; const n = ttView().banNames ||= {}; const v = e.target.value.trim(); if (v) n[l] = v; else delete n[l]; markDirty(); scheduleRefresh(); });
 // 미리보기에서 칸·칩·카드를 눌러 반·과목 이름 바로 고치기
 let neCtx = null;
-function edItem(course, code){ return sub().items.find(i => i.code === code && (!course || i.course === course)); }
+function edItem(course, code, subj){ return (settings.subjects[subj || subject] || sub()).items.find(i => i.code === code && (!course || i.course === course)); }
 function openNameEd(el){
-  const course = el.dataset.edc, ban = el.dataset.edb, code = el.dataset.edk, it = edItem(course, code);
-  neCtx = { course, ban, code, tk: el.dataset.edt || "" };
+  const course = el.dataset.edc, ban = el.dataset.edb, code = el.dataset.edk, eds = el.dataset.eds || subject, it = edItem(course, code, eds);
+  neCtx = { course, ban, code, eds, tk: el.dataset.edt || "" };
   $("neTimeRow").hidden = !neCtx.tk;
   if (neCtx.tk){ $("neTime").value = (sub().slotTimes || {})[neCtx.tk] || ""; $("neTimeHint").textContent = `${el.dataset.edn} · 비워 두면 왼쪽 교시 시각만 보여요. ${subject} 안에서 같은 반·같은 교시 칸에 모두 적용돼요.`; }
   $("neBanRow").hidden = !ban;
@@ -2714,7 +2715,7 @@ function openNameEd(el){
 }
 function closeNameEd(){ $("nameEd").hidden = true; neCtx = null; }
 function applyNameEd(reset){
-  if (!neCtx) return; const { course, ban, code } = neCtx, n = ttView().banNames ||= {}, it = edItem(course, code);
+  if (!neCtx) return; const { course, ban, code, eds } = neCtx, n = ttView().banNames ||= {}, it = edItem(course, code, eds);
   if (ban){ const v = reset ? "" : $("neBan").value.trim(); if (v && v !== banAuto(ban)) n[ban] = v; else delete n[ban]; }
   if (neCtx.tk){ const st = sub().slotTimes ||= {}, v = reset ? "" : $("neTime").value.trim().replace(/\s*[~\-–]\s*/, "~"); if (v) st[neCtx.tk] = v; else delete st[neCtx.tk]; }
   if (it){ const v = reset ? "" : $("neSubj").value.trim(); it.name = v || (it.src === "tt" ? ttFullName(it.code, "") : it.name); }

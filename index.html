@@ -148,6 +148,8 @@ details.upl{margin-bottom:16px}
 .name-ed input{display:block;width:100%;height:34px;margin-top:4px;font-size:14px}
 .name-ed small{display:block;font-weight:400;color:var(--muted);margin-top:3px;font-size:11.5px}
 .name-ed .ne-warn{margin:0 0 10px;font-size:11.5px;color:var(--sub);background:var(--teal-t);border-radius:8px;padding:6px 8px}
+.name-ed .ne-chk{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);margin:-2px 0 8px}
+.name-ed .ne-chk input{width:auto;height:auto;margin:0}
 .name-ed .ne-foot{display:flex;gap:6px;align-items:center}
 .name-ed .ne-foot .sp{flex:1}
 .tt-notes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
@@ -715,7 +717,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-25</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-26</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -857,7 +859,8 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
   <label id="neBanRow">반 이름<input class="t" id="neBan"><small id="neBanHint"></small></label>
   <label>과목 이름<input class="t" id="neSubj"><small id="neSubjHint"></small></label>
   <label id="neTimeRow">실제 시각<input class="t" id="neTime" placeholder="예) 08:30~12:00"><small id="neTimeHint"></small></label>
-  <p class="ne-warn">이름은 같은 반·과목이 나오는 모든 선생님 안내문에 함께 바뀌어요.</p>
+  <label class="ne-chk"><input type="checkbox" id="neAll"> 과목 이름을 모든 선생님에게 적용</label>
+  <p class="ne-warn" id="neWarn">과목 이름은 이 선생님 안내문에만 바뀌어요. 반 이름은 모든 선생님에게 함께 바뀌어요.</p>
   <div class="ne-foot"><button type="button" class="btn small" id="neReset">자동으로 되돌리기</button><span class="sp"></span><button type="button" class="btn small" id="neCancel">취소</button><button type="button" class="btn small primary" id="neOk">적용</button></div>
 </div>
 <aside class="drawer" id="drawer" hidden aria-label="설정">
@@ -1134,6 +1137,8 @@ function banShow(label){ if (!label) return ""; const o = ((settings.ttView || {
 function banShort(label){ const m = String(label||"").match(/^(.*?)\s*그룹\s*(.*)$/); return m ? (m[1] + m[2]) : String(label||"").replace(/\s+/g,""); }
 function unitKey(x){ return `${x.course}|${x.ban || ""}|${x.code}`; }
 function unitShort(key){ const [, ban, code] = key.split("|"); return ban ? `${banShort(ban)}\n${code}` : code; }
+// 선생님별로 바꾼 과목 이름이 있으면 그것 (그 선생님 안내문에만)
+function uName(t, x, code){ const o = x && t && ((work.nameOv || {})[t.name] || {})[unitKey(x)]; return o || unitText(x, code); }
 function unitText(x, code){ if (!x) return code || ""; return x.src === "tt" || !x.name || x.name === x.code ? (x.name || x.code) : `${x.code} ${x.name}`; }   // 시간표 엑셀에서 온 과목은 이름만
 function cellCode(key){ return key.split("|")[2] || ""; }
 function cellTitle(t, key){ const [, ban, code] = key.split("|"), x = t && t.items.find(i => unitKey(i) === key); return `${ban ? ban + " · " : ""}${code}${x ? " " + x.name : ""}`; }
@@ -1222,7 +1227,7 @@ function noticeHTML(t){
   const n = t.items.length, total = t.items.reduce((a,x) => a + x.hours, 0);
   const compact = shown.length > 1 || n > 4;
   const cls = n >= 3 ? " multi c3" : n === 2 ? " multi" : "";
-  const cards = t.items.map(x => `<div class="card" data-edc="${esc(x.course)}" data-edb="${esc(x.ban || "")}" data-edk="${esc(x.code)}"><div><div class="name nm2"><span class="ccourse">${esc(x.course)}</span>${esc(unitText(x))}</div><div class="cban"><span class="code">${esc(banShow(x.ban) || ("자율선택" + (x.bundle ? " " + x.bundle : "")))}</span></div></div><div class="hrs"><strong>${esc(x.hours)}</strong><small>시간 / 주</small></div></div>`).join("")
+  const cards = t.items.map(x => `<div class="card" data-edc="${esc(x.course)}" data-edb="${esc(x.ban || "")}" data-edk="${esc(x.code)}"><div><div class="name nm2"><span class="ccourse">${esc(x.course)}</span>${esc(uName(t, x))}</div><div class="cban"><span class="code">${esc(banShow(x.ban) || ("자율선택" + (x.bundle ? " " + x.bundle : "")))}</span></div></div><div class="hrs"><strong>${esc(x.hours)}</strong><small>시간 / 주</small></div></div>`).join("")
     || `<div class="card"><div><div class="name" style="color:#C0392B">배정된 수업이 없어요</div></div></div>`;
   const map = shown.map(co => {
     const bans = s.bans.filter(b => b.course === co.name);
@@ -1265,7 +1270,7 @@ function noticeHTML(t){
 
 /* ---------- 시간표 안내 ---------- */
 // 시간표 안내 색: 윈터(고1·고2 반) / 시즌제로(그 밖) 두 가지만
-function ttColor(key){ const ban = String(key || "").split("|")[1] || ""; return /고[12]/.test(ban.replace(/고3/g, "")) || subject === "윈터" ? "#7E8CC6" : "#00B2BE"; }
+function ttColor(key){ const ban = String(key || "").split("|")[1] || ""; return /고[123]/.test(ban) || subject === "윈터" ? "#7E8CC6" : "#00B2BE"; }
 function colorOf(t, key){ const i = t.items.findIndex(x => unitKey(x) === key); return i < 0 ? "#9A9A9C" : COLORS[i % COLORS.length]; }
 // 윈터·시즌제로를 함께 맡은 선생님: 교과 탭 시간표에 윈터 수업도 함께 (윈터 탭에서는 빠짐)
 function winterOf(name){ if (subject === "윈터") return null; const w = parseRosterFor("윈터").list.find(x => x.name === name); return w && w.items.length ? { items: w.items, tt: (work.timetable["윈터"] || {})[name] || {} } : null; }
@@ -1278,7 +1283,7 @@ function ttHTML(t){
   const byKey = Object.fromEntries(allItems.map(x => [unitKey(x), x]));
   const V = ttView();
   const wSet = new Set(W ? W.items.map(unitKey) : []), ownK = new Set(t.items.map(unitKey));
-  const chips = allItems.map(x => `<span data-eds="${!ownK.has(unitKey(x)) && wSet.has(unitKey(x)) ? "윈터" : esc(subject)}" data-edc="${esc(x.course)}" data-edb="${esc(x.ban || "")}" data-edk="${esc(x.code)}"><i style="background:${ttColor(unitKey(x))}"></i>${esc(unitText(x))}${V.showBan ? (x.ban ? `<small class="cb">${esc(banShow(x.ban))}</small>` : (x.kind === "free" ? `<small class="cb">자율선택</small>` : "")) : ""}${V.showHours ? `<em>주 ${esc(x.hours)}시간</em>` : ""}</span>`).join("")
+  const chips = allItems.map(x => `<span data-eds="${!ownK.has(unitKey(x)) && wSet.has(unitKey(x)) ? "윈터" : esc(subject)}" data-edc="${esc(x.course)}" data-edb="${esc(x.ban || "")}" data-edk="${esc(x.code)}"><i style="background:${ttColor(unitKey(x))}"></i>${esc(uName(t, x))}${V.showBan ? (x.ban ? `<small class="cb">${esc(banShow(x.ban))}</small>` : (x.kind === "free" ? `<small class="cb">자율선택</small>` : "")) : ""}${V.showHours ? `<em>주 ${esc(x.hours)}시간</em>` : ""}</span>`).join("")
     || `<span style="border-color:#C0392B;color:#C0392B">배정된 수업이 없어요</span>`;
   const ST = sub().slotTimes || {}, rows = layoutRows(t.name);
   // 줄마다·요일마다 들어갈 수업(그 줄이 덮는 엑셀 교시 중 첫 수업)
@@ -1295,7 +1300,7 @@ function ttHTML(t){
       if (skip.has(i + "|" + di)) return;
       const vs = cellOf(r, di); if (!vs){ body += "<td></td>"; return; }
       const v = vs[0], n = span[i + "|" + di] || 1, last = rows[i + n - 1];
-      const x = byKey[v], [, ban, code] = v.split("|"), subj = unitText(x, code), place = banShow(ban) || (x && x.kind === "free" ? "자율선택" : "");
+      const x = byKey[v], [, ban, code] = v.split("|"), subj = uName(t, x, code), place = banShow(ban) || (x && x.kind === "free" ? "자율선택" : "");
       const top = !V.showBan || !place ? subj : V.order === "ban" ? place : subj, sub2 = !V.showBan || !place ? "" : V.order === "ban" ? subj : place;
       const tk = slotTimeKey(ban, code, r.from, last.to - r.from + 1), real = ST[tk];
       const more = vs.length > 1 ? `<span class="tm">외 ${vs.length - 1}개 수업</span>` : "";
@@ -2701,12 +2706,14 @@ let neCtx = null;
 function edItem(course, code, subj){ return (settings.subjects[subj || subject] || sub()).items.find(i => i.code === code && (!course || i.course === course)); }
 function openNameEd(el){
   const course = el.dataset.edc, ban = el.dataset.edb, code = el.dataset.edk, eds = el.dataset.eds || subject, it = edItem(course, code, eds);
-  neCtx = { course, ban, code, eds, tk: el.dataset.edt || "" };
+  const tcur = teachers[view === "notice" ? curN : curT];
+  neCtx = { course, ban, code, eds, tk: el.dataset.edt || "", who: tcur ? tcur.name : "", key: `${course}|${ban || ""}|${code}` };
+  $("neAll").checked = false;
   $("neTimeRow").hidden = !neCtx.tk;
   if (neCtx.tk){ $("neTime").value = (sub().slotTimes || {})[neCtx.tk] || ""; $("neTimeHint").textContent = `${el.dataset.edn} · 비워 두면 왼쪽 교시 시각만 보여요. ${subject} 안에서 같은 반·같은 교시 칸에 모두 적용돼요.`; }
   $("neBanRow").hidden = !ban;
   if (ban){ $("neBan").value = banShow(ban); $("neBanHint").textContent = `원래 이름: ${ban}`; }
-  $("neSubj").value = it ? (it.name || it.code) : code; $("neSubjHint").textContent = `과목 코드: ${code}`; $("neSubj").disabled = !it;
+  $("neSubj").value = ((work.nameOv || {})[neCtx.who] || {})[neCtx.key] || (it ? (it.name || it.code) : code); $("neSubjHint").textContent = `과목 코드: ${code}`; $("neSubj").disabled = !it;
   const box = $("nameEd"); box.hidden = false;
   const r = el.getBoundingClientRect(), W = box.offsetWidth, H = box.offsetHeight;
   let x = r.right + 8, y = r.top; if (x + W > innerWidth - 8) x = Math.max(8, r.left - W - 8); if (y + H > innerHeight - 8) y = Math.max(8, innerHeight - H - 8);
@@ -2718,7 +2725,9 @@ function applyNameEd(reset){
   if (!neCtx) return; const { course, ban, code, eds } = neCtx, n = ttView().banNames ||= {}, it = edItem(course, code, eds);
   if (ban){ const v = reset ? "" : $("neBan").value.trim(); if (v && v !== banAuto(ban)) n[ban] = v; else delete n[ban]; }
   if (neCtx.tk){ const st = sub().slotTimes ||= {}, v = reset ? "" : $("neTime").value.trim().replace(/\s*[~\-–]\s*/, "~"); if (v) st[neCtx.tk] = v; else delete st[neCtx.tk]; }
-  if (it){ const v = reset ? "" : $("neSubj").value.trim(); it.name = v || (it.src === "tt" ? ttFullName(it.code, "") : it.name); }
+  const nv = reset ? "" : $("neSubj").value.trim(), ov = (work.nameOv ||= {});
+  if ($("neAll").checked || reset && !neCtx.who){ if (it){ it.name = nv || (it.src === "tt" ? ttFullName(it.code, "") : it.name); } Object.values(ov).forEach(m => delete m[neCtx.key]); }
+  else if (neCtx.who){ const m = (ov[neCtx.who] ||= {}); if (!nv || (it && nv === (it.name || it.code))) delete m[neCtx.key]; else m[neCtx.key] = nv; if (!Object.keys(m).length) delete ov[neCtx.who]; }
   closeNameEd(); markDirty(); renderTtView(); renderPlanEditor(); refresh(); toast(reset ? "자동 이름·교시 시각으로 되돌렸어요." : "바꿨어요. 같은 반·과목이 나오는 안내문에 모두 반영돼요.");
 }
 $("docStage").addEventListener("click", e => { const el = e.target.closest(".page [data-edk]"); if (!el) return; e.stopPropagation(); openNameEd(el); });
@@ -2943,6 +2952,7 @@ function normalizeV3(raw){
     Object.entries(tt).forEach(([n, m]) => { if (m && typeof m === "object") w.timetable[s][n] = Object.fromEntries(Object.entries(m).filter(([k,v]) => /^[월화수목금토]-\d{1,2}$/.test(k) && typeof v === "string").map(([k,v]) => [k, v.split("|").length === 2 ? v.replace("|", "||") : v])); });
     Object.entries(bl).forEach(([n, arr]) => { if (Array.isArray(arr)) w.blocked[s][n] = arr.filter(k => /^[월화수목금토]-\d{1,2}$/.test(k)); });
   });
+  if (rw.nameOv && typeof rw.nameOv === "object") w.nameOv = Object.fromEntries(Object.entries(rw.nameOv).filter(([n, m]) => m && typeof m === "object").map(([n, m]) => [String(n), Object.fromEntries(Object.entries(m).filter(([k, v]) => typeof v === "string" && v.trim()).map(([k, v]) => [String(k), v.trim()]))]));
   if (rw.tPeriods && typeof rw.tPeriods === "object") w.tPeriods = Object.fromEntries(Object.entries(rw.tPeriods).filter(([n, a]) => Array.isArray(a)).map(([n, a]) => [n, Array.from({ length: NP }, (_, i) => ({ start: String((a[i] || {}).start || ""), end: String((a[i] || {}).end || "") }))]));
   if (rw.ttCheck && typeof rw.ttCheck === "object") w.ttCheck = { course: String(rw.ttCheck.course || ""), file: String(rw.ttCheck.file || ""), at: String(rw.ttCheck.at || ""), hasOld: !!rw.ttCheck.hasOld,
     diff: (rw.ttCheck.diff || []).filter(d => d && typeof d === "object").map(d => ({ s: String(d.s), name: String(d.name), a: String(d.a ?? ""), b: String(d.b ?? ""), st: String(d.st) })),

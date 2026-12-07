@@ -647,6 +647,12 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 .page table.week td.p span{display:block;font-size:11px;color:#5E5E60;line-height:1.2;margin-top:1px}
 .page table.week td.on{color:#fff;font-weight:500}
 .page table.week tr.blk td{height:calc(var(--rh,52px) * 2.3)}
+.page table.week.compact{border-spacing:4px 3px}
+.page table.week.compact td{padding:0 4px}
+.page table.week.compact td.p b{font-size:12px;line-height:1.1;display:inline}
+.page table.week.compact td.p span{font-size:9.5px;line-height:1.1;display:block;margin-top:0}
+.page table.week.compact td.on b{font-size:12.5px;line-height:1.2}
+.page table.week.compact tr.meal td{height:20px!important}
 .page table.week tr.meal td{height:26px!important;background:#FBF3E4}
 .page table.week tr.meal td.p{background:#F5E6CC;border-left-color:#D9A44A}
 .page table.week tr.meal td.p b{font-size:12px}
@@ -717,7 +723,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-26</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-28</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -1212,8 +1218,12 @@ function fitPage(page){
   if (tb){
     const units = [...tb.querySelectorAll("tbody tr:not(.meal)")].reduce((a, r) => a + (r.classList.contains("blk") ? 2.3 : 1), 0) || 1;
     let rh = 52; tb.style.setProperty("--rh", rh + "px"); h = inner.scrollHeight;
-    rh = Math.max(24, Math.min(100, rh + (limit - h - 6) / units));
+    rh = Math.max(24, Math.min(+(tb.dataset.maxrh || 100), rh + (limit - h - 6) / units));
+    tb.classList.remove("compact");
     for (let k = 0; k < 5; k++){ tb.style.setProperty("--rh", rh.toFixed(2) + "px"); h = inner.scrollHeight; if (h <= limit || rh <= 24) break; rh = Math.max(24, rh - (h - limit) / units - 0.5); }
+    // 그래도 넘치면 페이지를 줄이지 말고 시간표만 촘촘하게 (머리글·주요 일정 크기는 모든 교과 같게)
+    if (h > limit){ tb.classList.add("compact"); rh = 18;
+      for (let k = 0; k < 5; k++){ tb.style.setProperty("--rh", rh.toFixed(2) + "px"); h = inner.scrollHeight; if (h <= limit) { rh = Math.min(40, rh + (limit - h - 4) / units); tb.style.setProperty("--rh", rh.toFixed(2) + "px"); h = inner.scrollHeight; if (h > limit){ rh = 18; tb.style.setProperty("--rh", "18px"); h = inner.scrollHeight; } break; } break; } }
   }
   if (h > limit){ const k = limit / h; inner.style.transform = `scale(${k})`; inner.style.width = (100 / k) + "%"; }
 }
@@ -1317,7 +1327,7 @@ function ttHTML(t){
       ${tops.length ? `<div class="ttsched" style="--cols:${Math.min(3, topG.length)}"><h3>주요 일정</h3><ul>${groupsHTML(topG)}</ul></div>` : ""}
     </div>${below ? `<div class="mine-row"><div class="label">나의 수업</div><div class="mine">${chips}</div></div>` : ""}<div>
     </div>
-    <table class="week"><thead><tr><th class="p"></th>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>
+    <table class="week"${subject === "윈터" ? ' data-maxrh="61"' : ""}><thead><tr><th class="p"></th>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>
     ${plan.length ? (() => { const PG = topGroups(sub().ttPlan); return `<div class="ttbox plan"><h3>${esc(subject)} 선택 수업 구성</h3><ul class="pg" style="--cols:${Math.min(3, PG.length)}">${groupsHTML(PG)}</ul></div>`; })() : ""}
     ${notes.length ? `<div class="ttbox"><h3>안내 사항</h3><ul>${notes.map(l => `<li>${esc(l.replace(/^[-·•※▶]\s*/,""))}</li>`).join("")}</ul></div>` : ""}
     ${plan.length ? "" : `<div class="ttbox plan tt-spacer" aria-hidden="true"><h3>선택 수업 구성</h3><ul class="pg" style="--cols:2"><li><div class="tg">칸</div><div class="tl">과목, 과목, 과목</div></li><li><div class="tg">칸</div><div class="tl">과목</div></li></ul></div>`}
@@ -1334,7 +1344,7 @@ function winterRows(){ const out = WINTER_ROWS.map(r => ({ ...r })), P = setting
   for (let p = last; p < NP; p++){ meals.filter(m => m.after === p).forEach(m => { if (m.after > last) out.push({ kind: "meal", label: m.label, start: m.start, end: m.end }); });
     const x = P[p] || {}; out.push({ kind: "p", label: `${p+1}교시`, start: x.start || "", end: x.end || "", from: p + 1, to: p + 1 }); }
   return out; }
-function defaultRows(s){ if (s === "윈터") return winterRows(); if (s === "탐구" && acad().key === "의대관") return pairRows(); return null; }
+function defaultRows(s){ if (s === "윈터") return WINTER_ROWS.map(r => ({ ...r })); if (s === "탐구" && acad().key === "의대관") return pairRows(); return null; }
 // 예전 버전이 자동으로 만든 100분 묶음(1교시·2교시… 이름)을 저장해 둔 경우, 손대지 않은 것이면 새 기본값으로 바꿔 보여 준다
 function oldAutoPairs(r){ if (!Array.isArray(r)) return false; const P = r.filter(x => x.kind !== "meal"), sig = P.map(x => x.from === x.to ? `${x.from}` : `${x.from}-${x.to}`).join(",");
   return P.every((x, i) => x.label === `${i+1}교시`) && ["1-2,3-4,5-6,7-8,9-10,11-12", "1-2,3-4,5-6,7-8,9,10-11,12"].includes(sig); }
@@ -2768,7 +2778,7 @@ document.addEventListener("click", e => {
   const m = e.target.closest("[data-tlmode]"); if (m){ if (m.dataset.tlmode === "own"){ if (!Array.isArray(sub().rows)) sub().rows = (defaultRows(subject) || pairRows()).map(r => ({ ...r })); } else sub().rows = "base"; markDirty(); renderTl(); refresh(); return; }
   const d = e.target.closest("[data-tldel]"); if (d){ ownRows().splice(+d.dataset.tldel, 1); markDirty(); renderTl(); refresh(); return; }
   const a = e.target.closest("[data-tladd]"); if (a){ const k = a.dataset.tladd;
-    if (k === "pair") sub().rows = pairRows(); else if (k === "winter") sub().rows = winterRows();
+    if (k === "pair") sub().rows = pairRows(); else if (k === "winter") sub().rows = WINTER_ROWS.map(r => ({ ...r }));
     else { const R = ownRows(), lastTo = Math.max(0, ...R.filter(r => r.kind !== "meal").map(r => +r.to || 0)); R.push(k === "meal" ? { kind: "meal", label: "식사", start: "", end: "" } : { kind: "p", label: `${R.filter(r => r.kind !== "meal").length + 1}교시`, start: "", end: "", from: Math.min(NP, lastTo + 1), to: Math.min(NP, lastTo + 1) }); }
     markDirty(); renderTl(); refresh(); }
 });

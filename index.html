@@ -714,7 +714,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-21</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-23</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -839,8 +839,10 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
       <div class="more-wrap">
         <button type="button" class="btn primary" id="btnPdf" aria-haspopup="menu" aria-expanded="false">PDF 만들기 ▾</button>
         <div class="menu" id="pdfMenu" role="menu" hidden>
+          <button type="button" class="mi" data-pdf="notice" data-mode="cur" role="menuitem"><span>지금 보는 선생님만</span></button>
           <button type="button" class="mi" data-pdf="notice" data-mode="zip" role="menuitem"><span>선생님별 PDF (ZIP)</span></button>
           <button type="button" class="mi" data-pdf="notice" data-mode="one" role="menuitem"><span>전체 한 파일</span></button>
+          <button type="button" class="mi" data-pdf="tt" data-mode="cur" role="menuitem"><span>지금 보는 선생님만</span></button>
           <button type="button" class="mi" data-pdf="tt" data-mode="zip" role="menuitem"><span>선생님별 PDF (ZIP)</span></button>
           <button type="button" class="mi" data-pdf="tt" data-mode="one" role="menuitem"><span>전체 한 파일</span></button>
         </div>
@@ -963,7 +965,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
       </div>
       <p class="hint" style="margin:10px 0 6px" id="ttViewHint">과목별 표시 이름 · 비워 두면 기본 이름으로 돌아가요. 배정 안내문에도 같이 바뀌어요.</p>
       <div class="tv-names" id="ttViewNames"></div>
-      <p class="hint" style="margin:14px 0 6px">반 이름 · 비워 두면 자동 이름(학원명·반 번호 빼고, 고1·고2는 '윈터 예비고1·고2')으로 나와요. 모든 교과에 똑같이 적용돼요.</p>
+      <p class="hint" style="margin:14px 0 6px">반 이름 · 비워 두면 자동 이름(학원명·반 번호 빼고, 고1·고2는 '윈터스쿨 예비고1·고2', 시즌Z는 '시즌 Zero')으로 나와요. 모든 교과에 똑같이 적용돼요.</p>
       <div class="tv-names" id="ttViewBans"></div>
     </div>
   </details>
@@ -1124,7 +1126,9 @@ function setBl(name, set){ work.blocked[subject][name] = [...set]; }
 // 배정 단위 키: 과정|반|과목코드  (자율선택은 반이 빈칸)
 function banLabel(b){ return `${b.group} ${b.name}`.trim(); }
 // 안내문·시간표에 보이는 반 이름: 직접 적은 이름이 있으면 그것, 없으면 학원명 빼고 고1·고2 → 윈터 예비고1·고2
-function banAuto(label){ let s = String(label || "").replace(/^\s*(퀘타|의대관)\s+/, "").trim(); if (/^고[123]/.test(s)) s = "윈터 예비" + s.replace(/\s*\(\s*\d+\s*\)\s*$/, ""); return s || String(label || ""); }
+function banAuto(label){ let s = String(label || "").replace(/^\s*(퀘타|의대관)\s+/, "").trim(); if (/^고[123]/.test(s)) s = "윈터스쿨 예비" + s.replace(/\s*\(\s*\d+\s*\)\s*$/, ""); s = s.replace(/시즌\s*Z(?!ero)/gi, "시즌 Zero"); return s || String(label || ""); }
+// 시간표 칸: '윈터스쿨 …' / '시즌 Zero …'는 프로그램 이름을 맨 위 줄로
+function cellLines(s){ return esc(s).replace(/^(윈터스쿨|시즌 Zero)\s+/, "$1<br>"); }
 function banShow(label){ if (!label) return ""; const o = ((settings.ttView || {}).banNames || {})[label]; return (o && o.trim()) || banAuto(label); }
 function banShort(label){ const m = String(label||"").match(/^(.*?)\s*그룹\s*(.*)$/); return m ? (m[1] + m[2]) : String(label||"").replace(/\s+/g,""); }
 function unitKey(x){ return `${x.course}|${x.ban || ""}|${x.code}`; }
@@ -1293,7 +1297,7 @@ function ttHTML(t){
       const top = !V.showBan || !place ? subj : V.order === "ban" ? place : subj, sub2 = !V.showBan || !place ? "" : V.order === "ban" ? subj : place;
       const tk = slotTimeKey(ban, code, r.from, last.to - r.from + 1), real = ST[tk];
       const more = vs.length > 1 ? `<span class="tm">외 ${vs.length - 1}개 수업</span>` : "";
-      body += `<td class="on${real ? " real" : ""}" data-edt="${esc(tk)}" data-edn="${esc(`${d} ${r.label}${n > 1 ? "~" + last.label : ""}`)}" rowspan="${n}" style="background:${ttColor(v)}" data-edc="${esc(v.split("|")[0])}" data-edb="${esc(ban)}" data-edk="${esc(code)}"><b>${esc(top)}</b>${sub2 ? `<b>${esc(sub2)}</b>` : ""}${real ? `<span class="tm">${esc(real)}</span>` : ""}${more}</td>`;
+      body += `<td class="on${real ? " real" : ""}" data-edt="${esc(tk)}" data-edn="${esc(`${d} ${r.label}${n > 1 ? "~" + last.label : ""}`)}" rowspan="${n}" style="background:${ttColor(v)}" data-edc="${esc(v.split("|")[0])}" data-edb="${esc(ban)}" data-edk="${esc(code)}"><b>${cellLines(top)}</b>${sub2 ? `<b>${cellLines(sub2)}</b>` : ""}${real ? `<span class="tm">${esc(real)}</span>` : ""}${more}</td>`;
     });
     body += "</tr>";
   });
@@ -3142,14 +3146,17 @@ document.querySelectorAll("[data-pdf]").forEach(btn => btn.addEventListener("cli
   const kind = btn.dataset.pdf, mode = btn.dataset.mode;
   if (!teachers.length){ toast("먼저 배정 명단을 올려 주세요."); return; }
   if (!window.html2canvas || !window.jspdf || !window.JSZip){ notify("PDF 도구를 불러오지 못했어요", [], ["인터넷 연결을 확인하고 새로고침해 주세요."]); return; }
-  if (kind === "notice"){ const n = teachers.reduce((a,t) => a + t.issues.length, 0); if (n && !(await ask("그래도 PDF를 만들까요?", [`확인이 필요한 항목이 ${n}건 있어요.`], "만들기"))) return; }
-  if (kind === "tt"){ const n = teachers.filter(t => t.items.some(x => countOf(t, unitKey(x)) !== x.hours)).length; if (n && !(await ask("그래도 PDF를 만들까요?", [`시수와 입력 칸 수가 다른 선생님이 ${n}명 있어요.`], "만들기"))) return; }
+  const curOne = mode === "cur" ? teachers[kind === "notice" ? curN : curT] : null;
+  if (mode === "cur" && !curOne){ toast("먼저 선생님을 골라 주세요."); return; }
+  const scope = curOne ? [curOne] : teachers;
+  if (kind === "notice"){ const n = scope.reduce((a,t) => a + t.issues.length, 0); if (n && !(await ask("그래도 PDF를 만들까요?", [`확인이 필요한 항목이 ${n}건 있어요.`], "만들기"))) return; }
+  if (kind === "tt"){ const n = scope.filter(t => t.items.some(x => countOf(t, unitKey(x)) !== x.hours)).length; if (n && !(await ask("그래도 PDF를 만들까요?", [`시수와 입력 칸 수가 다른 선생님이 ${n}명 있어요.`], "만들기"))) return; }
   const label = btn.querySelector("span"), old = label.textContent; btn.setAttribute("aria-busy","true"); btn.disabled = true;
   const prefix = kind === "notice" ? "배정안내문" : "시간표안내";
   try {
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    const { jsPDF } = window.jspdf, zip = mode === "zip" ? new window.JSZip() : null, one = mode === "one" ? new jsPDF({ unit:"mm", format:"a4" }) : null;
-    const PL = docIdx().map(i => teachers[i]);
+    const { jsPDF } = window.jspdf, zip = mode === "zip" ? new window.JSZip() : null, one = mode !== "zip" ? new jsPDF({ unit:"mm", format:"a4" }) : null;
+    const PL = curOne ? [curOne] : docIdx().map(i => teachers[i]);
     for (let i=0;i<PL.length;i++){
       const t = PL[i]; label.textContent = `만드는 중 ${i+1}/${PL.length}`;
       const img = (await pageCanvas(kind === "notice" ? noticeHTML(t) : ttHTML(t))).toDataURL("image/jpeg", 0.92);
@@ -3157,8 +3164,9 @@ document.querySelectorAll("[data-pdf]").forEach(btn => btn.addEventListener("cli
       else { if (i>0) one.addPage("a4","portrait"); one.addImage(img,"JPEG",0,0,210,297); }
     }
     if (zip){ label.textContent = "압축하는 중"; download(await zip.generateAsync({ type:"blob" }), safeFile(`${prefix}_${subject}_${PL.length}명.zip`)); }
+    else if (curOne) download(one.output("blob"), safeFile(kind === "tt" ? `${curOne.name} 선생님.pdf` : `${prefix}_${subject}_${curOne.name}.pdf`));
     else download(one.output("blob"), safeFile(`${prefix}_${subject}_전체_${PL.length}명.pdf`));
-    notify("PDF를 저장했어요", [`${subject} 선생님 ${PL.length}명`], ["다운로드 폴더를 확인해 주세요. 공용 PC라면 사용 후 정리해 주세요."]);
+    notify("PDF를 저장했어요", [curOne ? `${curOne.name} 선생님` : `${subject} 선생님 ${PL.length}명`], ["다운로드 폴더를 확인해 주세요. 공용 PC라면 사용 후 정리해 주세요."]);
   } catch(err){ console.error(err); notify("PDF를 만들지 못했어요", [], ["다시 시도해 주세요."]); }
   finally { btn.removeAttribute("aria-busy"); btn.disabled = false; label.textContent = old; $("renderArea").innerHTML = ""; }
 }));

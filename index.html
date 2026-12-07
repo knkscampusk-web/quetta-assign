@@ -661,6 +661,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 .page .ttsched ul{display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));gap:0;margin:0 -14px}
 .page .ttsched ul li{border-top:0!important;padding:2px 14px}
 .page .ttsched ul li+li{border-left:1px solid #BFE9EC}
+.page .ttsched .tn{font-size:13px;line-height:1.5;margin-top:3px;padding-left:1.1em;text-indent:-1.1em}
 .page .ttsched .tg{text-align:center;font-size:14px;font-weight:800;color:#004F55;background:rgba(255,255,255,.65);border-radius:8px;padding:4px 8px;margin-bottom:8px}
 .page .mine-row{margin:-4px 0 4px}
 .page .mine.stack{flex-direction:column;align-items:flex-start;gap:6px}
@@ -683,6 +684,10 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 .page .ttbox h3{font-size:15px;margin:0 0 8px;font-weight:800}
 .page .ttbox ul{margin:0;padding:0;list-style:none}
 .page .ttbox li{font-size:13.5px;padding:2px 0 2px 14px;position:relative;line-height:1.5}
+.page .ttbox.plan{background:#EEF0FA}
+.page .ttbox.plan li::before{background:#7E8CC6}
+.page .ttbox.plan li b{color:#4A55A2;margin-right:2px}
+.page .ttbox+.ttbox{margin-top:10px}
 .page .ttbox li::before{content:"";position:absolute;left:0;top:10px;width:5px;height:5px;border-radius:50%;background:#00B2BE}
 .ttnote-edit{max-width:1120px;margin:0 auto 14px}
 
@@ -697,7 +702,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-13</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-15</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -953,6 +958,13 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
   <details class="panel ttnote-edit" id="tpPanel">
     <summary><span>선생님별 교시 시각</span><span class="meta" id="tpMeta">모두 기본 교시 시각</span></summary>
     <div class="panel-body" id="tpBody"></div>
+  </details>
+  <details class="panel ttnote-edit" id="ttPlanPanel" open>
+    <summary><span id="ttPlanTitle">수업 구성</span><span class="meta" id="ttPlanMeta">이 교과 선생님 시간표에만 들어가요</span></summary>
+    <div class="panel-body">
+      <textarea class="t" id="cTtPlan" rows="4" placeholder="한 줄에 하나씩, '제목: 내용'으로 적으면 제목이 굵게 나와요.&#10;예) 시즌Z: 화법과 언어, 독서와 작문, 문학&#10;비워 두면 표시되지 않아요."></textarea>
+      <button type="button" class="btn small" id="ttPlanFill" style="margin-top:6px">시간표에 있는 과목으로 채우기</button>
+    </div>
   </details>
   <details class="panel ttnote-edit" id="ttNotePanel" open>
     <summary><span id="ttNoteTitle">시간표 하단 안내 사항</span><span class="meta" id="ttNoteMeta">이 교과 선생님 시간표에만 들어가요</span></summary>
@@ -1267,19 +1279,21 @@ function ttHTML(t){
     });
     body += "</tr>";
   });
-  const notes = lines(sub().ttNote), tops = lines(c.ttTop), topG = topGroups(c.ttTop), below = false, stack = t.items.length >= 2;
+  const plan = lines(sub().ttPlan), notes = lines(sub().ttNote), tops = lines(c.ttTop), topG = topGroups(c.ttTop), below = false, stack = t.items.length >= 2;
   return `<div class="page${notes.length ? " withnote" : ""}"><div class="in">
     ${topHTML(String(c.title||"").replace(/수업 배정 안내/, "수업 시간표 안내"))}
     <div class="tthead"><div class="ttleft">
       <div class="hello" style="margin:24px 0 18px"><h1>${esc(t.name)} 선생님</h1><p>${esc(subject)} · 수업 시간표를 안내드립니다.</p></div>
       ${below ? "" : `<div class="mine-box"><div class="label">나의 수업</div><div class="mine${stack ? " stack" : ""}">${chips}</div></div>`}</div>
-      ${tops.length ? `<div class="ttsched" style="--cols:${Math.min(3, topG.length)}"><h3>주요 일정</h3><ul>${topG.map(g => { let head = g.length > 1 && !/[:：]/.test(g[0]) ? g[0] : "", rows = head ? g.slice(1) : g.slice();
+      ${tops.length ? `<div class="ttsched" style="--cols:${Math.min(3, topG.length)}"><h3>주요 일정</h3><ul>${topG.map(g => { g = g.flatMap(l => l.split(/\s+(?=※)/)).map(s => s.trim()).filter(Boolean);
+        let head = g.length > 1 && !/[:：]/.test(g[0]) && !/^※/.test(g[0]) ? g[0] : "", rows = head ? g.slice(1) : g.slice();
         // 'QUETTA 윈터 입소: …'처럼 쓴 경우: 앞부분을 칸 제목으로, 줄은 '입소: …'로
         if (!head){ const m = String(rows[0] || "").match(/^(.{2,20}?)\s+(입소|개강|입실|입학)\s*[:：]\s*(.+)$/); if (m){ head = m[1].replace(/^(강남대성기숙\s*)?(QUETTA|퀘타|의대관)\s+/i, "") || m[1]; rows[0] = `${m[2]}: ${m[3]}`; } }
-        return `<li>${head ? `<div class="tg">${esc(head)}</div>` : ""}${rows.map(l => { const s = l.replace(/^[-·•※▶]\s*/,""), m = s.match(/^([^:：]{1,16})[:：]\s*(.+)$/); return `<div class="tl">${m ? `<b>${esc(m[1])}</b>${esc(m[2])}` : esc(s)}</div>`; }).join("")}</li>`; }).join("")}</ul></div>` : ""}
+        return `<li>${head ? `<div class="tg">${esc(head)}</div>` : ""}${rows.map(l => { if (/^※/.test(l)) return `<div class="tn">※ ${esc(l.replace(/^※\s*/, ""))}</div>`; const s = l.replace(/^[-·•▶]\s*/,""), m = s.match(/^([^:：]{1,16})[:：]\s*(.+)$/); return `<div class="tl">${m ? `<b>${esc(m[1])}</b>${esc(m[2])}` : esc(s)}</div>`; }).join("")}</li>`; }).join("")}</ul></div>` : ""}
     </div>${below ? `<div class="mine-row"><div class="label">나의 수업</div><div class="mine">${chips}</div></div>` : ""}<div>
     </div>
     <table class="week"><thead><tr><th class="p"></th>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>
+    ${plan.length ? `<div class="ttbox plan"><h3>${esc(subject)} 수업 구성</h3><ul>${plan.map(l => { const s = l.replace(/^[-·•▶]\s*/,""), m = s.match(/^([^:：]{1,16})[:：]\s*(.+)$/); return `<li>${m ? `<b>${esc(m[1])}</b> ${esc(m[2])}` : esc(s)}</li>`; }).join("")}</ul></div>` : ""}
     ${notes.length ? `<div class="ttbox"><h3>안내 사항</h3><ul>${notes.map(l => `<li>${esc(l.replace(/^[-·•※▶]\s*/,""))}</li>`).join("")}</ul></div>` : ""}
   </div>${footHTML()}</div>`;
 }
@@ -2728,7 +2742,16 @@ $("tlBody").addEventListener("change", e => { const i = e.target.dataset.tli; if
   if (k === "kind"){ r.kind = e.target.value; if (r.kind === "p" && !r.from){ r.from = 1; r.to = 1; } }
   else { r[k] = +e.target.value; if (k === "from" && r.to < r.from) r.to = r.from; if (k === "to" && r.from > r.to) r.from = r.to; }
   markDirty(); renderTl(); refresh(); });
-function renderTtNote(){ renderTtView(); renderTl(); $("cTtNote").value = sub().ttNote || ""; $("ttNoteTitle").textContent = `${subject} 안내 · 시간표 아래`; $("ttNoteMeta").textContent = `${subject} 선생님 시간표에만 들어가요`; }
+function renderTtNote(){ renderTtView(); renderTl(); $("cTtNote").value = sub().ttNote || ""; $("cTtPlan").value = sub().ttPlan || ""; $("ttPlanTitle").textContent = `${subject} 수업 구성 · 안내 사항 위`; $("ttPlanMeta").textContent = `${subject} 선생님 시간표에만 들어가요`; $("ttNoteTitle").textContent = `${subject} 안내 · 시간표 아래`; $("ttNoteMeta").textContent = `${subject} 선생님 시간표에만 들어가요`; }
+$("cTtPlan").addEventListener("input", e => { sub().ttPlan = e.target.value; markDirty(); scheduleRefresh(); });
+$("ttPlanFill").addEventListener("click", async () => {
+  // 반(구분)별로 과목 이름을 모아 한 줄씩
+  const by = new Map(); teachers.forEach(tc => tc.items.forEach(x => { const g = x.ban ? banShow(x.ban) : (x.kind === "free" ? "자율선택" : "공통"); const n = unitText(x); if (!by.has(g)) by.set(g, []); if (!by.get(g).includes(n)) by.get(g).push(n); }));
+  if (!by.size){ toast("시간표에 과목이 아직 없어요."); return; }
+  const text = [...by.entries()].sort((a, b) => a[0].localeCompare(b[0], "ko")).map(([g, ns]) => `${g}: ${ns.sort((a, b) => a.localeCompare(b, "ko")).join(", ")}`).join("\n");
+  if ((sub().ttPlan || "").trim() && !(await ask("지금 적힌 수업 구성을 바꿀까요?", ["시간표에 있는 과목으로 새로 채워요."], "바꾸기"))) return;
+  sub().ttPlan = text; $("cTtPlan").value = text; markDirty(); refresh();
+});
 $("cTtNote").addEventListener("input", e => { sub().ttNote = e.target.value; markDirty(); scheduleRefresh(); });
 
 /* ---------- 새로 고침 ---------- */
@@ -2839,7 +2862,8 @@ function buildShell(){
   const nStage = $("vNotice").querySelector("section.stage"); nStage.id = "docN"; st.append(nStage);
   const tStage = document.createElement("section"); tStage.className = "stage"; tStage.id = "docT"; tStage.hidden = true;
   const ttTopP0 = $("cTtTop").closest("details"); ttTopP0.id = "ttTopPanel";
-  const ttNoteP0 = $("ttNotePanel"), notes = document.createElement("div"); notes.className = "tt-notes"; notes.append(ttTopP0, ttNoteP0);
+  const ttNoteP0 = $("ttNotePanel"), notes = document.createElement("div"); notes.className = "tt-notes"; const ttPlanP0 = $("ttPlanPanel"); notes.append(ttTopP0, ttPlanP0, ttNoteP0);
+  ttPlanP0.querySelector("summary").addEventListener("click", e => e.preventDefault());
   [ttTopP0, ttNoteP0].forEach(d => { d.open = true; d.querySelector("summary").addEventListener("click", e => e.preventDefault()); });
   tStage.classList.add("tt-split"); const tMain = document.createElement("div"), tSide = document.createElement("aside"); tMain.className = "tt-main"; tSide.className = "tt-side"; tSide.setAttribute("aria-label", "시간표 안내 입력");
   ["barT","actT","wrapT","emptyT"].forEach(id => tMain.append($(id))); tSide.append(notes, $("tlPanel")); tStage.append(tMain, tSide); st.append(tStage);
@@ -2874,6 +2898,7 @@ function normalizeV3(raw){
     if (Array.isArray(d.closed)) o.closed = d.closed.filter(k => typeof k === "string");
     o.desc = (d.desc && typeof d.desc === "object") ? Object.fromEntries(Object.entries(d.desc).map(([k,v]) => [k, String(v)])) : {};
     o.ttNote = String(d.ttNote || data.common.ttNote || "");
+    o.ttPlan = String(d.ttPlan || "");
     if (d.slotTimes && typeof d.slotTimes === "object") o.slotTimes = Object.fromEntries(Object.entries(d.slotTimes).filter(([k, v]) => typeof v === "string" && v.trim()).map(([k, v]) => [String(k), v.trim()]));
     if (d.rows === "base") o.rows = "base";
     else if (Array.isArray(d.rows)) o.rows = d.rows.filter(r => r && typeof r === "object").map(r => r.kind === "meal" ? { kind: "meal", label: String(r.label || "식사"), start: String(r.start || ""), end: String(r.end || "") } : { kind: "p", label: String(r.label || ""), start: String(r.start || ""), end: String(r.end || ""), from: Math.min(NP, Math.max(1, Math.round(+r.from) || 1)), to: Math.min(NP, Math.max(1, Math.round(+r.to) || Math.round(+r.from) || 1)) });

@@ -688,6 +688,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 .page .ttbox ul{margin:0;padding:0;list-style:none}
 .page .ttbox li{font-size:13.5px;padding:2px 0 2px 14px;position:relative;line-height:1.5}
 .page .ttbox.plan{background:#EEF0FA}
+.page .ttbox.tt-spacer{visibility:hidden}
 .page .ttbox.plan h3{text-align:center}
 .page .ttbox.plan ul.pg{display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));gap:0;margin:0 -14px}
 .page .ttbox.plan ul.pg>li{padding:2px 14px;font-size:13px}
@@ -714,7 +715,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-23</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.07-24</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -1313,6 +1314,7 @@ function ttHTML(t){
     <table class="week"><thead><tr><th class="p"></th>${DAYS.map(d => `<th>${d}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>
     ${plan.length ? (() => { const PG = topGroups(sub().ttPlan); return `<div class="ttbox plan"><h3>${esc(subject)} 선택 수업 구성</h3><ul class="pg" style="--cols:${Math.min(3, PG.length)}">${groupsHTML(PG)}</ul></div>`; })() : ""}
     ${notes.length ? `<div class="ttbox"><h3>안내 사항</h3><ul>${notes.map(l => `<li>${esc(l.replace(/^[-·•※▶]\s*/,""))}</li>`).join("")}</ul></div>` : ""}
+    ${plan.length ? "" : `<div class="ttbox plan tt-spacer" aria-hidden="true"><h3>선택 수업 구성</h3><ul class="pg" style="--cols:2"><li><div class="tg">칸</div><div class="tl">과목, 과목, 과목</div></li><li><div class="tg">칸</div><div class="tl">과목</div></li></ul></div>`}
   </div>${footHTML()}</div>`;
 }
 

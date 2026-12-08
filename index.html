@@ -737,7 +737,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.08-11</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.08-12</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -3256,7 +3256,7 @@ window.addEventListener("beforeunload", e => {
 });
 
 /* ---------- PDF ---------- */
-async function pageCanvas(html){ const area = $("renderArea"); area.innerHTML = html; const page = area.firstElementChild; fitPage(page); return window.html2canvas(page, { scale: 2, backgroundColor: "#ffffff", logging: false }); }
+async function pageCanvas(html){ const area = $("renderArea"); area.innerHTML = html; const page = area.firstElementChild; fitPage(page); return window.html2canvas(page, { scale: 3, backgroundColor: "#ffffff", logging: false }); }   // 3배(약 288dpi): 인쇄해도 작은 글씨가 또렷하게
 // 모든 교과를 한 번에: 교과를 차례로 바꿔 가며 선생님 페이지를 모음
 async function makeAllPdf(btn, kind, mode){
   if (!window.html2canvas || !window.jspdf || !window.JSZip){ notify("PDF 도구를 불러오지 못했어요", [], ["인터넷 연결을 확인하고 새로고침해 주세요."]); return; }

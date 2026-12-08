@@ -723,7 +723,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.08-2</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.08-3</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -2670,12 +2670,16 @@ $("ttiApply").addEventListener("click", async () => {
   if (!settings.courses.some(c => c.name === R.course)) settings.courses.push({ name: R.course, time: "", schedule: "" });
   SUBJECTS.forEach(s => {
     const o = settings.subjects[s], O = R.out[s];
+    // 다시 올려도 예전에 고친 과목 이름은 이어받기 (확인 창에서 이름을 직접 고친 과목만 새 이름)
+    const oldName = new Map(o.items.filter(i => i.course === R.course && i.name).map(i => [i.code, i.name]));
     o.items = o.items.filter(i => i.course !== R.course); o.bans = o.bans.filter(b => b.course !== R.course);
     o.closed = (o.closed || []).filter(k => !k.startsWith(R.course + "|"));
     const keep = (work.rosters[s] || "").split(/\r?\n/).filter(l => { if (!l.trim()) return false; const c = findCourse(splitLine(l)[1]); return !c || c.name !== R.course; });
     Object.values(work.timetable[s] || {}).forEach(tt => Object.keys(tt).forEach(k => { if (tt[k].startsWith(R.course + "|")) delete tt[k]; }));
     if (O){
-      o.bans.push(...O.bans.values()); o.items.push(...O.items.values());
+      o.bans.push(...O.bans.values());
+      O.items.forEach(it => { if (!(it.code in st.codeName) && oldName.has(it.code)) it.name = oldName.get(it.code); });
+      o.items.push(...O.items.values());
       const add = [...O.hours.entries()].sort((a, b) => a[0].localeCompare(b[0], "ko")).map(([hk, h]) => { const [n, label, code] = hk.split("\t"); return [n, R.course, label, code, h].join("\t"); });
       work.rosters[s] = [...keep, ...add].join("\n");
       Object.entries(O.tt).forEach(([n, map]) => { const cur = (work.timetable[s] ||= {})[n] ||= {};

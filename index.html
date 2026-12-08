@@ -180,6 +180,10 @@ details.upl{margin-bottom:16px}
 .tti-more[open] summary::before{content:"▾ "}
 .tti-more summary span{font-weight:400;color:var(--muted);margin-left:6px;font-size:12.5px}
 #ttiApply:disabled{opacity:.55;cursor:not-allowed}
+.tl-bchips{display:flex;flex-wrap:wrap;gap:6px}
+.tl-bchip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--line,#D9DEE2);border-radius:999px;font-size:13px;cursor:pointer;background:#fff}
+.tl-bchip.on{border-color:#00B2BE;background:#E6F7F8;color:#00747C;font-weight:700}
+.tl-bchip input{margin:0;accent-color:#00B2BE}
 /* --- 간단 흐름 (3단계) --- */
 .sp{flex:1}
 .views.steps{display:flex;align-items:center;gap:6px}
@@ -648,18 +652,19 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 .page table.week td.p span{display:block;font-size:11px;color:#5E5E60;line-height:1.2;margin-top:1px}
 .page table.week td.on{color:#fff;font-weight:500}
 .page table.week tr.blk td{height:calc(var(--rh,52px) * 2.3)}
+.page table.week.cut tr.late{display:none}
 .page table.week.compact{border-spacing:4px 3px}
 .page table.week.compact td{padding:0 4px}
 .page table.week.compact td.p b{font-size:12px;line-height:1.1;display:inline}
 .page table.week.compact td.p span{font-size:9.5px;line-height:1.1;display:block;margin-top:0}
-.page table.week.compact td.on b{font-size:12.5px;line-height:1.2}
+.page table.week.compact td.on b{font-size:14px;line-height:1.2}
 .page table.week.compact tr.meal td{height:20px!important}
 .page table.week tr.meal td{height:26px!important;background:#FBF3E4}
 .page table.week tr.meal td.p{background:#F5E6CC;border-left-color:#D9A44A}
 .page table.week tr.meal td.p b{font-size:12px}
 .page table.week tr.meal td.p span{font-size:10px}
-.page table.week td.on .tm{display:block;margin-top:3px;font-size:11.5px;font-weight:700;opacity:.92}
-.page table.week td.on b{display:block;font-size:14px;font-weight:800;line-height:1.3}
+.page table.week td.on .tm{display:block;margin-top:3px;font-size:12.5px;font-weight:700;opacity:.92}
+.page table.week td.on b{display:block;font-size:16px;font-weight:800;line-height:1.25}
 .page .tthead{display:flex;gap:20px;align-items:stretch;justify-content:space-between}
 .page .tthead .ttleft{display:flex;flex-direction:column;min-width:0;flex:1}
 .page .tthead .ttleft .mine-box{margin-top:auto}
@@ -691,6 +696,8 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 .page .ttsched li .tl+.tl{margin-top:4px}
 .page .ttnote{font-size:12.5px;color:#5E5E60;margin:10px 4px 0}
 .page.withnote table.week td{height:40px}
+.page table.week.cut td,.page.withnote table.week.cut td{height:var(--rh,52px)}
+.page table.week.cut tr.blk td,.page.withnote table.week.cut tr.blk td{height:calc(var(--rh,52px) * 2.3)}
 .page.withnote .hello{margin:20px 0 14px}
 .page .ttbox{margin-top:14px;border-radius:14px;padding:16px 20px;background:#F6F8F9}
 .page .ttbox h3{font-size:16.5px;margin:0 0 9px;font-weight:800}
@@ -724,7 +731,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.08-5</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.08-7</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -1239,6 +1246,17 @@ function fitPage(page){
     for (let n = 0; n < 3; n++){ ttb.style.width = (100 / k) + "%"; const bh = ttb.offsetHeight; const k2 = Math.max(0.55, Math.min(1, (limit - top - 2) / bh)); if (Math.abs(k2 - k) < 0.003){ k = k2; break; } k = k2; }
     ttb.style.width = (100 / k) + "%"; const bh = ttb.offsetHeight; ttb.style.transformOrigin = "top left"; ttb.style.transform = `scale(${k})`; ttb.style.marginBottom = (-(1 - k) * bh) + "px"; h = inner.scrollHeight; }
   else if (h > limit){ const k = limit / h; inner.style.transform = `scale(${k})`; inner.style.width = (100 / k) + "%"; }
+  // 10~12교시 수업이 없는 선생님: 위에서 정한 시간표 크기(전체 높이)는 그대로 두고, 늦은 줄만 빼서 1~9교시 칸을 늘림
+  if (tb && tb.querySelector("tr.late")){
+    const H0 = tb.offsetHeight, wasCompact = tb.classList.contains("compact");
+    tb.classList.add("cut"); tb.classList.remove("compact");
+    const units = [...tb.querySelectorAll("tbody tr:not(.meal):not(.late)")].reduce((a, r) => a + (r.classList.contains("blk") ? 2.3 : 1), 0) || 1;
+    const fitRh = () => { let rh = parseFloat(tb.style.getPropertyValue("--rh")) || 40;
+      for (let n = 0; n < 8; n++){ const d = H0 - tb.offsetHeight; if (Math.abs(d) < 1) break; rh = Math.max(14, rh + d / units); tb.style.setProperty("--rh", rh.toFixed(2) + "px"); }
+      return tb.offsetHeight <= H0 + 1; };
+    if (!fitRh() && !wasCompact){ tb.classList.add("compact"); fitRh(); }
+    else if (!fitRh() || tb.offsetHeight > H0 + 1){ tb.classList.add("compact"); fitRh(); }
+  }
 }
 function groupsOf(bans){ const g = []; bans.forEach(b => { let x = g.find(y => y.name === b.group); if (!x) g.push(x = { name: b.group, bans: [] }); x.bans.push(b); }); return g; }
 
@@ -1309,6 +1327,8 @@ function ttHTML(t){
   const chips = allItems.map(x => `<span data-eds="${!ownK.has(unitKey(x)) && wSet.has(unitKey(x)) ? "윈터" : esc(subject)}" data-edc="${esc(x.course)}" data-edb="${esc(x.ban || "")}" data-edk="${esc(x.code)}"><i style="background:${ttColor(unitKey(x))}"></i>${esc(uName(t, x))}${V.showBan ? (x.ban ? `<small class="cb">${esc(banShow(x.ban))}</small>` : (x.kind === "free" ? `<small class="cb">자율선택</small>` : "")) : ""}${V.showHours ? `<em>주 ${esc(x.hours)}시간</em>` : ""}</span>`).join("")
     || `<span style="border-color:#C0392B;color:#C0392B">배정된 수업이 없어요</span>`;
   const ST = sub().slotTimes || {}, rows = layoutRows(t.name);
+  // 10~12교시 수업이 없으면 그 줄(저녁식사 포함)은 맞춤 단계에서 빼고, 같은 공간을 1~9교시가 나눠 씀
+  const noLate = !Object.keys(tt).some(k => +String(k).split("-")[1] >= 10), lateCls = r => (noLate && r.late ? " late" : "");
   // 줄마다·요일마다 들어갈 수업(그 줄이 덮는 엑셀 교시 중 첫 수업)
   const cellOf = (r, di) => { if (r.kind !== "p") return null; const vs = []; for (let p = r.from; p <= r.to; p++){ const v = tt[slotKey(di, p)]; if (v && !vs.includes(v)) vs.push(v); } return vs.length ? vs : null; };
   const span = {}, skip = new Set();
@@ -1317,8 +1337,8 @@ function ttHTML(t){
     span[i + "|" + di] = n; } });
   let body = "";
   rows.forEach((r, i) => {
-    if (r.kind === "meal"){ body += `<tr class="meal"><td class="p"><b>${esc(r.label)}</b>${r.time ? `<span>${esc(r.time)}</span>` : ""}</td>${DAYS.map((d, di) => skip.has(i + "|" + di) ? "" : "<td></td>").join("")}</tr>`; return; }
-    body += `<tr class="${r.custom && r.to > r.from ? "blk" : ""}"><td class="p"><b>${esc(r.label)}</b>${r.time ? `<span>${esc(r.time)}</span>` : ""}</td>`;
+    if (r.kind === "meal"){ body += `<tr class="meal${lateCls(r)}"><td class="p"><b>${esc(r.label)}</b>${r.time ? `<span>${esc(r.time)}</span>` : ""}</td>${DAYS.map((d, di) => skip.has(i + "|" + di) ? "" : "<td></td>").join("")}</tr>`; return; }
+    body += `<tr class="${r.custom && r.to > r.from ? "blk" : ""}${lateCls(r)}"><td class="p"><b>${esc(r.label)}</b>${r.time ? `<span>${esc(r.time)}</span>` : ""}</td>`;
     DAYS.forEach((d, di) => {
       if (skip.has(i + "|" + di)) return;
       const vs = cellOf(r, di); if (!vs){ body += "<td></td>"; return; }
@@ -1362,13 +1382,15 @@ function defaultRows(s){ if (s === "윈터") return WINTER_ROWS.map(r => ({ ...r
 function oldAutoPairs(r){ if (!Array.isArray(r)) return false; const P = r.filter(x => x.kind !== "meal"), sig = P.map(x => x.from === x.to ? `${x.from}` : `${x.from}-${x.to}`).join(",");
   return P.every((x, i) => x.label === `${i+1}교시`) && ["1-2,3-4,5-6,7-8,9-10,11-12", "1-2,3-4,5-6,7-8,9,10-11,12"].includes(sig); }
 function customRows(s = subject){ if (s === "탐구" && acad().key === "의대관" && oldAutoPairs(settings.subjects[s].rows)) delete settings.subjects[s].rows; const r = settings.subjects[s].rows; return Array.isArray(r) ? r : r === "base" ? null : defaultRows(s); }
+// 교과 교시표(예: 의대관 탐구 100분 묶음)를 쓰지 않고 학원 기본 1~12교시(50분)로 보여줄 선생님
+function baseFor(name, s = subject){ return !!name && ((settings.subjects[s] || {}).baseT || []).includes(name); }
 function layoutRows(name){
-  const R = customRows();
+  const R = baseFor(name) ? null : customRows();
   if (R) return R.map(r => r.kind === "meal" ? { kind: "meal", label: r.label, time: r.start || r.end ? `${r.start}~${r.end}` : "" }
     : { kind: "p", label: r.label, time: r.start || r.end ? `${r.start}~${r.end}` : "", from: Math.max(0, (+r.from || 1) - 1), to: Math.min(NP - 1, Math.max((+r.from || 1), (+r.to || +r.from || 1)) - 1), custom: true });
   const per = periodsFor(name), out = [], meals = mealsOf().filter(m => m.after >= 1 && m.after < NP);
-  for (let p = 0; p < NP; p++){ const x = per[p] || {}; out.push({ kind: "p", label: `${p+1}교시`, time: x.start && x.end ? `${x.start}~${x.end}` : "", from: p, to: p });
-    meals.filter(m => m.after === p + 1).forEach(m => out.push({ kind: "meal", label: m.label, time: m.start || m.end ? `${m.start}~${m.end}` : "" })); }
+  for (let p = 0; p < NP; p++){ const x = per[p] || {}; out.push({ kind: "p", label: `${p+1}교시`, time: x.start && x.end ? `${x.start}~${x.end}` : "", from: p, to: p, late: p >= 9 });
+    meals.filter(m => m.after === p + 1).forEach(m => out.push({ kind: "meal", label: m.label, time: m.start || m.end ? `${m.start}~${m.end}` : "", late: p + 1 >= 9 })); }
   return out;
 }
 // 공통 안내: 빈 줄로 묶음을 나눔 (묶음 사이에만 구분선)
@@ -2778,7 +2800,7 @@ function renderTl(){
   // 교시표에 없는 엑셀 교시에 들어간 수업 수
   let miss = 0;
   if (own){ const cov = new Set(); R.filter(r => r.kind !== "meal").forEach(r => { for (let p = (+r.from||1); p <= (+r.to||+r.from||1); p++) cov.add(p); });
-    Object.values(work.timetable[subject] || {}).forEach(tt => Object.keys(tt).forEach(k => { if (!cov.has(+k.split("-")[1])) miss++; })); }
+    Object.entries(work.timetable[subject] || {}).forEach(([nm, tt]) => { if (!baseFor(nm)) Object.keys(tt).forEach(k => { if (!cov.has(+k.split("-")[1])) miss++; }); }); }
   $("tlMeta").textContent = own ? `${R.filter(r => r.kind !== "meal").length}줄 · 이 교과만 따로${miss ? ` · 교시표에 없는 칸 ${miss}개` : ""}` : "학원 기본 교시 시각 · 식사 줄 사용";
   if (!own){ $("tlBody").innerHTML = `<p class="hint" style="margin:0">⋯ 설정 → 교시 시각에서 정한 1~12교시와 식사 줄을 그대로 써요. '이 교과만 따로'를 누르면 엑셀 여러 교시를 한 줄로 묶은 교시표를 만들 수 있어요.</p>`; return; }
   const opt = (v) => Array.from({ length: NP }, (_, k) => `<option value="${k+1}"${+v === k+1 ? " selected" : ""}>${k+1}</option>`).join("");
@@ -2786,7 +2808,10 @@ function renderTl(){
     <div class="tl-row tl-h"><span>종류</span><span>이름</span><span>시작</span><span>끝</span><span>엑셀 교시</span><span></span></div>
     ${R.map((r, i) => `<div class="tl-row"><select data-tli="${i}" data-tlk="kind" aria-label="종류"><option value="p"${r.kind !== "meal" ? " selected" : ""}>수업</option><option value="meal"${r.kind === "meal" ? " selected" : ""}>식사</option></select><input data-tli="${i}" data-tlk="label" value="${esc(r.label)}" aria-label="이름"><input data-tli="${i}" data-tlk="start" value="${esc(r.start)}" placeholder="시작" aria-label="시작"><input data-tli="${i}" data-tlk="end" value="${esc(r.end)}" placeholder="끝" aria-label="끝">${r.kind === "meal" ? `<span class="hint" style="margin:0;align-self:center">-</span>` : `<span class="tl-rg"><select data-tli="${i}" data-tlk="from" aria-label="시작 교시">${opt(r.from)}</select>~<select data-tli="${i}" data-tlk="to" aria-label="끝 교시">${opt(r.to)}</select></span>`}<button type="button" class="del" data-tldel="${i}" aria-label="줄 삭제">✕</button></div>`).join("")}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn small" data-tladd="p">+ 수업 줄</button><button type="button" class="btn small" data-tladd="meal">+ 식사 줄</button><button type="button" class="btn small" data-tladd="pair">50분 두 교시씩 묶어 채우기</button>${subject === "윈터" ? `<button type="button" class="btn small" data-tladd="winter">윈터 기본값으로</button>` : ""}</div>
-    ${miss ? `<p class="hint" style="margin:8px 0 0;color:var(--red)">교시표에 없는 엑셀 교시에 수업 칸이 ${miss}개 있어요. 그 칸은 시간표 안내에 나오지 않으니 줄을 추가하거나 범위를 넓혀 주세요.</p>` : ""}`;
+    ${miss ? `<p class="hint" style="margin:8px 0 0;color:var(--red)">교시표에 없는 엑셀 교시에 수업 칸이 ${miss}개 있어요. 그 칸은 시간표 안내에 나오지 않으니 줄을 추가하거나 범위를 넓혀 주세요.</p>` : ""}
+    ${subject === "윈터" ? "" : (() => { const B = sub().baseT || [], names = [...new Set([...parseRoster().list.map(t => t.name), ...Object.keys(work.timetable[subject] || {})])].filter(Boolean).sort((a, b) => a.localeCompare(b, "ko"));
+      return `<div class="tl-base"><p class="hint" style="margin:12px 0 6px"><b>기본 교시표(1~12교시, 50분)로 보여줄 선생님</b> · 체크한 선생님만 이 교시표 대신 다른 교과처럼 한 교시씩 나와요. ${B.length ? `지금 ${B.length}명` : ""}</p>
+      <div class="tl-bchips">${names.map(n => `<label class="tl-bchip${B.includes(n) ? " on" : ""}"><input type="checkbox" data-tlbase="${esc(n)}"${B.includes(n) ? " checked" : ""}>${esc(n)}</label>`).join("")}</div></div>`; })()}`;
 }
 function ownRows(){ const s = sub(); if (!Array.isArray(s.rows)) s.rows = (customRows() || []).map(r => ({ ...r })); return s.rows; }
 function pairRows(){ const P = settings.periods, out = [], meals = mealsOf().filter(m => m.after >= 1 && m.after < NP);
@@ -2807,6 +2832,8 @@ document.addEventListener("click", e => {
     markDirty(); renderTl(); refresh(); }
 });
 $("tlBody").addEventListener("input", e => { const i = e.target.dataset.tli; if (i == null || e.target.tagName === "SELECT") return; ownRows()[+i][e.target.dataset.tlk] = e.target.value.trim(); markDirty(); scheduleRefresh(); });
+$("tlBody").addEventListener("change", e => { const nb = e.target.dataset.tlbase; if (nb == null) return;
+  const s = sub(), B = new Set(s.baseT || []); e.target.checked ? B.add(nb) : B.delete(nb); s.baseT = [...B]; markDirty(); renderTl(); refresh(); });
 $("tlBody").addEventListener("change", e => { const i = e.target.dataset.tli; if (i == null || e.target.tagName !== "SELECT") return; const r = ownRows()[+i], k = e.target.dataset.tlk;
   if (k === "kind"){ r.kind = e.target.value; if (r.kind === "p" && !r.from){ r.from = 1; r.to = 1; } }
   else { r[k] = +e.target.value; if (k === "from" && r.to < r.from) r.to = r.from; if (k === "to" && r.from > r.to) r.from = r.to; }

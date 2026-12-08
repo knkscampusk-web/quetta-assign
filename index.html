@@ -737,7 +737,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.08-10</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.08-11</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -1358,9 +1358,11 @@ function ttHTML(t){
       const v = vs[0], n = span[i + "|" + di] || 1, last = rows[i + n - 1];
       const x = byKey[v], [, ban, code] = v.split("|"), subj = uName(t, x, code), place = banShow(ban) || (x && x.kind === "free" ? "자율선택" : "");
       const top = !V.showBan || !place ? subj : V.order === "ban" ? place : subj, sub2 = !V.showBan || !place ? "" : V.order === "ban" ? subj : place;
-      const tk = slotTimeKey(ban, code, r.from, last.to - r.from + 1), real = ST[tk];
+      // 시즌제로 교과 시간표에 같이 나오는 윈터 수업: 칸 안에 윈터 실제 시각(예: 08:30~12:00)을 따로 적음 · 토요일은 빼고 (직접 적은 시각이 있으면 그것)
+      const wk = W ? W.tt[slotKey(di, r.from)] : null, isW = !!wk && !ttOf(t.name)[slotKey(di, r.from)] && (MG[wk] || wk) === v;
+      const tk = slotTimeKey(ban, code, r.from, last.to - r.from + 1), real = ST[tk] || (isW && d !== "토" ? winterRealTime(r.from, last.to) : "");
       const more = vs.length > 1 ? `<span class="tm">외 ${vs.length - 1}개 수업</span>` : "";
-      body += `<td class="on${real ? " real" : ""}" data-edt="${esc(tk)}" data-edn="${esc(`${d} ${r.label}${n > 1 ? "~" + last.label : ""}`)}" rowspan="${n}" style="background:${ttColor(v)}" data-eds="${W && !ttOf(t.name)[slotKey(di, r.from)] && W.tt[slotKey(di, r.from)] === v ? "윈터" : esc(subject)}" data-edc="${esc(v.split("|")[0])}" data-edb="${esc(ban)}" data-edk="${esc(code)}"><b>${cellLines(top)}</b>${sub2 ? `<b>${cellLines(sub2)}</b>` : ""}${real ? `<span class="tm">${esc(real)}</span>` : ""}${more}</td>`;
+      body += `<td class="on${real ? " real" : ""}" data-edt="${esc(tk)}" data-edn="${esc(`${d} ${r.label}${n > 1 ? "~" + last.label : ""}`)}" rowspan="${n}" style="background:${ttColor(v)}" data-eds="${isW ? "윈터" : esc(subject)}" data-edc="${esc(v.split("|")[0])}" data-edb="${esc(ban)}" data-edk="${esc(code)}"><b>${cellLines(top)}</b>${sub2 ? `<b>${cellLines(sub2)}</b>` : ""}${real ? `<span class="tm">${esc(real)}</span>` : ""}${more}</td>`;
     });
     body += "</tr>";
   });

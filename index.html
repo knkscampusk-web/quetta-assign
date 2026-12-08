@@ -692,25 +692,25 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 .page .ttnote{font-size:12.5px;color:#5E5E60;margin:10px 4px 0}
 .page.withnote table.week td{height:40px}
 .page.withnote .hello{margin:20px 0 14px}
-.page .ttbox{margin-top:14px;border-radius:14px;padding:14px 18px;background:#F6F8F9}
-.page .ttbox h3{font-size:15px;margin:0 0 8px;font-weight:800}
+.page .ttbox{margin-top:14px;border-radius:14px;padding:16px 20px;background:#F6F8F9}
+.page .ttbox h3{font-size:16.5px;margin:0 0 9px;font-weight:800}
 .page .ttbox ul{margin:0;padding:0;list-style:none}
-.page .ttbox li{font-size:13.5px;padding:2px 0 2px 14px;position:relative;line-height:1.5}
+.page .ttbox li{font-size:14.8px;padding:3px 0 3px 15px;position:relative;line-height:1.6}
 .page .ttbox.plan{background:#EEF0FA}
 .page .ttbox.tt-spacer{visibility:hidden}
 .page .ttbox.plan h3{text-align:center}
 .page .ttbox.plan ul.pg{display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));gap:0;margin:0 -14px}
-.page .ttbox.plan ul.pg>li{padding:2px 14px;font-size:13px}
+.page .ttbox.plan ul.pg>li{padding:2px 14px;font-size:14.3px}
 .page .ttbox.plan ul.pg>li::before{display:none}
 .page .ttbox.plan ul.pg>li+li{border-left:1px solid #D3D8F0}
-.page .ttbox.plan .tg{text-align:center;font-size:14px;font-weight:800;color:#3B4590;background:rgba(255,255,255,.7);border-radius:8px;padding:4px 8px;margin-bottom:8px}
+.page .ttbox.plan .tg{text-align:center;font-size:15px;font-weight:800;color:#3B4590;background:rgba(255,255,255,.7);border-radius:8px;padding:4px 8px;margin-bottom:8px}
 .page .ttbox.plan .tl{line-height:1.5;margin-top:2px}
 .page .ttbox.plan .tl b{display:block;font-size:12px;color:#4A55A2;font-weight:700}
 .page .ttbox.plan .tn{font-size:13px;line-height:1.5;margin-top:3px;padding-left:1.1em;text-indent:-1.1em}
 .page .ttbox.plan li::before{background:#7E8CC6}
 .page .ttbox.plan li b{color:#4A55A2;margin-right:2px}
 .page .ttbox+.ttbox{margin-top:10px}
-.page .ttbox li::before{content:"";position:absolute;left:0;top:10px;width:5px;height:5px;border-radius:50%;background:#00B2BE}
+.page .ttbox li::before{content:"";position:absolute;left:0;top:12px;width:6px;height:6px;border-radius:50%;background:#00B2BE}
 .ttnote-edit{max-width:1120px;margin:0 auto 14px}
 
 @media (max-width:900px){
@@ -724,7 +724,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.08-4</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.08-5</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -1221,7 +1221,7 @@ function fitPage(page){
   const tth = inner.querySelector(".tth"), ttb = inner.querySelector(".ttb");
   if (ttb){ ttb.style.transform = ""; ttb.style.width = ""; ttb.style.marginBottom = ""; }
   if (tth){ tth.style.transform = ""; tth.style.width = (100 / TTH_K) + "%"; tth.style.marginBottom = ""; tth.style.transformOrigin = "top left"; tth.style.transform = `scale(${TTH_K})`; tth.style.marginBottom = (-(1 - TTH_K) * tth.offsetHeight) + "px"; }
-  const foot = page.querySelector(".foot"); const limit = 1123 - (foot ? foot.offsetHeight + 44 : 20);
+  const foot = page.querySelector(".foot"); const limit = 1123 - (foot ? foot.offsetHeight + (inner.querySelector(".ttb") ? 34 : 44) : 20);
   let h = inner.scrollHeight;
   // 시간표 안내: 페이지 전체를 줄이지 않고, 교시 줄 높이(--rh)만 늘리거나 줄여 한 장에 꼭 맞춤 → 모든 교과가 같은 글씨 크기·배치
   const tb = inner.querySelector("table.week");

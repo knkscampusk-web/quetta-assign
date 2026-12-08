@@ -731,7 +731,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.08-7</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.08-8</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -1386,8 +1386,11 @@ function customRows(s = subject){ if (s === "탐구" && acad().key === "의대�
 function baseFor(name, s = subject){ return !!name && ((settings.subjects[s] || {}).baseT || []).includes(name); }
 function layoutRows(name){
   const R = baseFor(name) ? null : customRows();
-  if (R) return R.map(r => r.kind === "meal" ? { kind: "meal", label: r.label, time: r.start || r.end ? `${r.start}~${r.end}` : "" }
-    : { kind: "p", label: r.label, time: r.start || r.end ? `${r.start}~${r.end}` : "", from: Math.max(0, (+r.from || 1) - 1), to: Math.min(NP - 1, Math.max((+r.from || 1), (+r.to || +r.from || 1)) - 1), custom: true });
+  if (R){ const out = R.map(r => r.kind === "meal" ? { kind: "meal", label: r.label, time: r.start || r.end ? `${r.start}~${r.end}` : "" }
+      : { kind: "p", label: r.label, time: r.start || r.end ? `${r.start}~${r.end}` : "", from: Math.max(0, (+r.from || 1) - 1), to: Math.min(NP - 1, Math.max((+r.from || 1), (+r.to || +r.from || 1)) - 1), custom: true });
+    // 교과 교시표도 10교시부터의 줄(과 그 앞 저녁식사)은 '늦은 줄'로 표시 → 야간 수업 없으면 맞춤 단계에서 뺌
+    out.forEach((r, i) => { if (r.kind === "p") r.late = r.from >= 9; else { const nx = out.slice(i + 1).filter(x => x.kind === "p"); r.late = nx.length > 0 && nx.every(x => x.from >= 9); } });
+    return out; }
   const per = periodsFor(name), out = [], meals = mealsOf().filter(m => m.after >= 1 && m.after < NP);
   for (let p = 0; p < NP; p++){ const x = per[p] || {}; out.push({ kind: "p", label: `${p+1}교시`, time: x.start && x.end ? `${x.start}~${x.end}` : "", from: p, to: p, late: p >= 9 });
     meals.filter(m => m.after === p + 1).forEach(m => out.push({ kind: "meal", label: m.label, time: m.start || m.end ? `${m.start}~${m.end}` : "", late: p + 1 >= 9 })); }

@@ -148,6 +148,7 @@ details.upl{margin-bottom:16px}
 .name-ed input{display:block;width:100%;height:34px;margin-top:4px;font-size:14px}
 .name-ed small{display:block;font-weight:400;color:var(--muted);margin-top:3px;font-size:11.5px}
 .name-ed .ne-warn{margin:0 0 10px;font-size:11.5px;color:var(--sub);background:var(--teal-t);border-radius:8px;padding:6px 8px}
+#pdfMenu .mi.sep-top{border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
 .name-ed .ne-chk{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);margin:-2px 0 8px}
 .name-ed .ne-chk input{width:auto;height:auto;margin:0}
 .name-ed .ne-foot{display:flex;gap:6px;align-items:center}
@@ -723,7 +724,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.08-3</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.08-4</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -851,9 +852,13 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
           <button type="button" class="mi" data-pdf="notice" data-mode="cur" role="menuitem"><span>지금 보는 선생님만</span></button>
           <button type="button" class="mi" data-pdf="notice" data-mode="zip" role="menuitem"><span>선생님별 PDF (ZIP)</span></button>
           <button type="button" class="mi" data-pdf="notice" data-mode="one" role="menuitem"><span>전체 한 파일</span></button>
+          <button type="button" class="mi sep-top" data-pdf="notice" data-mode="allone" role="menuitem"><span>모든 교과 · 한 파일</span></button>
+          <button type="button" class="mi" data-pdf="notice" data-mode="allzip" role="menuitem"><span>모든 교과 · 선생님별 (ZIP)</span></button>
           <button type="button" class="mi" data-pdf="tt" data-mode="cur" role="menuitem"><span>지금 보는 선생님만</span></button>
           <button type="button" class="mi" data-pdf="tt" data-mode="zip" role="menuitem"><span>선생님별 PDF (ZIP)</span></button>
           <button type="button" class="mi" data-pdf="tt" data-mode="one" role="menuitem"><span>전체 한 파일</span></button>
+          <button type="button" class="mi sep-top" data-pdf="tt" data-mode="allone" role="menuitem"><span>모든 교과 · 한 파일</span></button>
+          <button type="button" class="mi" data-pdf="tt" data-mode="allzip" role="menuitem"><span>모든 교과 · 선생님별 (ZIP)</span></button>
         </div>
       </div>
     </div>
@@ -3184,8 +3189,38 @@ window.addEventListener("beforeunload", e => {
 
 /* ---------- PDF ---------- */
 async function pageCanvas(html){ const area = $("renderArea"); area.innerHTML = html; const page = area.firstElementChild; fitPage(page); return window.html2canvas(page, { scale: 2, backgroundColor: "#ffffff", logging: false }); }
+// 모든 교과를 한 번에: 교과를 차례로 바꿔 가며 선생님 페이지를 모음
+async function makeAllPdf(btn, kind, mode){
+  if (!window.html2canvas || !window.jspdf || !window.JSZip){ notify("PDF 도구를 불러오지 못했어요", [], ["인터넷 연결을 확인하고 새로고침해 주세요."]); return; }
+  const back = subject, SS = SUBJECTS.filter(showSubj), jobs = [];
+  SS.forEach(s => { setSubject(s); docIdx().forEach(i => jobs.push({ s, t: teachers[i] })); });
+  setSubject(back);
+  if (!jobs.length){ toast("PDF로 만들 선생님이 없어요."); return; }
+  const label = btn.querySelector("span"), old = label.textContent; btn.setAttribute("aria-busy","true"); btn.disabled = true;
+  const prefix = kind === "notice" ? "배정안내문" : "시간표안내", used = new Set();
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const { jsPDF } = window.jspdf, zip = mode === "allzip" ? new window.JSZip() : null, one = zip ? null : new jsPDF({ unit:"mm", format:"a4" });
+    let curS = null, page = 0;
+    for (let i = 0; i < jobs.length; i++){
+      const { s } = jobs[i]; if (s !== curS){ setSubject(s); curS = s; }
+      const t = teachers.find(x => x.name === jobs[i].t.name) || jobs[i].t;
+      label.textContent = `만드는 중 ${i+1}/${jobs.length}`;
+      const img = (await pageCanvas(kind === "notice" ? noticeHTML(t) : ttHTML(t))).toDataURL("image/jpeg", 0.92);
+      if (zip){ let fn = kind === "tt" ? `${t.name} 선생님` : `${prefix}_${t.name}`; if (used.has(fn)) fn += ` (${s})`; used.add(fn);
+        const pdf = new jsPDF({ unit:"mm", format:"a4" }); pdf.addImage(img,"JPEG",0,0,210,297); zip.file(safeFile(fn + ".pdf"), pdf.output("blob")); }
+      else { if (page++ > 0) one.addPage("a4","portrait"); one.addImage(img,"JPEG",0,0,210,297); }
+    }
+    const tag = `${acad().name}_전체교과_${jobs.length}명`;
+    if (zip){ label.textContent = "압축하는 중"; download(await zip.generateAsync({ type:"blob" }), safeFile(`${prefix}_${tag}.zip`)); }
+    else download(one.output("blob"), safeFile(`${prefix}_${tag}.pdf`));
+    notify("PDF를 저장했어요", [`${acad().name} · ${SS.join("·")} 선생님 ${jobs.length}명`], ["다운로드 폴더를 확인해 주세요. 공용 PC라면 사용 후 정리해 주세요."]);
+  } catch(err){ console.error(err); notify("PDF를 만들지 못했어요", [], ["다시 시도해 주세요."]); }
+  finally { if (subject !== back) setSubject(back); btn.removeAttribute("aria-busy"); btn.disabled = false; label.textContent = old; $("renderArea").innerHTML = ""; }
+}
 document.querySelectorAll("[data-pdf]").forEach(btn => btn.addEventListener("click", async () => {
   const kind = btn.dataset.pdf, mode = btn.dataset.mode;
+  if (mode === "allone" || mode === "allzip") return makeAllPdf(btn, kind, mode);
   if (!teachers.length){ toast("먼저 배정 명단을 올려 주세요."); return; }
   if (!window.html2canvas || !window.jspdf || !window.JSZip){ notify("PDF 도구를 불러오지 못했어요", [], ["인터넷 연결을 확인하고 새로고침해 주세요."]); return; }
   const curOne = mode === "cur" ? teachers[kind === "notice" ? curN : curT] : null;

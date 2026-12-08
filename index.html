@@ -152,6 +152,12 @@ details.upl{margin-bottom:16px}
 .name-ed .ne-chk{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);margin:-2px 0 8px}
 .name-ed .ne-chk input{width:auto;height:auto;margin:0}
 .name-ed .ne-foot{display:flex;gap:6px;align-items:center}
+.name-ed .ne-merge{margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:12px}
+.name-ed .ne-merge b{display:block;font-size:12px;color:var(--ink)}
+.name-ed .ne-merge small{margin:2px 0 6px}
+.name-ed .ne-merge label{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-weight:600;color:var(--ink);font-size:12.5px}
+.name-ed .ne-merge label input{width:auto;height:auto;margin:0;display:inline}
+.name-ed .ne-merge label span{color:var(--muted);font-weight:400}
 .name-ed .ne-foot .sp{flex:1}
 .tt-notes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
 .tt-notes details.panel{margin:0}
@@ -731,7 +737,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.08-8</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.08-10</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -878,6 +884,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
   <label>과목 이름<input class="t" id="neSubj"><small id="neSubjHint"></small></label>
   <label id="neTimeRow">실제 시각<input class="t" id="neTime" placeholder="예) 08:30~12:00"><small id="neTimeHint"></small></label>
   <label class="ne-chk"><input type="checkbox" id="neAll"> 과목 이름을 모든 선생님에게 적용</label>
+  <div class="ne-merge" id="neMerge" hidden><b>이 수업과 합칠 수업</b><small>체크한 수업을 이 선생님 시간표 안내에서 칸 하나(시간 합계)·블럭 하나로 보여줘요.</small><div id="neMergeList"></div></div>
   <p class="ne-warn" id="neWarn">과목 이름은 이 선생님 안내문에만 바뀌어요. 반 이름은 모든 선생님에게 함께 바뀌어요.</p>
   <div class="ne-foot"><button type="button" class="btn small" id="neReset">자동으로 되돌리기</button><span class="sp"></span><button type="button" class="btn small" id="neCancel">취소</button><button type="button" class="btn small primary" id="neOk">적용</button></div>
 </div>
@@ -1085,10 +1092,11 @@ const DEFAULT_SETTINGS = {
     sender: "강남대성기숙 QUETTA"
   },
   courses: [ { name: "정규시즌", time: "", schedule: "" } ],
-  periods: [["08:00","08:50"],["09:00","09:50"],["10:00","10:50"],["11:00","11:50"],["13:00","13:50"],["14:00","14:50"],
-            ["15:00","15:50"],["16:00","16:50"],["17:00","17:50"],["19:00","19:50"],["20:00","20:50"],["21:00","21:50"]]
+  periods: [["08:00","08:50"],["09:00","09:50"],["10:00","10:50"],["11:00","11:50"],["13:10","14:00"],["14:10","15:00"],
+            ["15:10","16:00"],["16:10","17:00"],["17:10","18:00"],["19:10","20:00"],["20:10","21:00"],["21:10","22:00"]]
             .map(([start,end]) => ({ start, end })),
-  subjects: Object.fromEntries(SUBJECTS.map(s => [s, emptySubj()]))
+  subjects: Object.fromEntries(SUBJECTS.map(s => [s, emptySubj()])),
+  timeV: 2
 };
 const emptyWork = () => ({
   rosters: Object.fromEntries(SUBJECTS.map(s => [s, ""])),
@@ -1318,9 +1326,14 @@ function winterOf(name){ if (subject === "윈터") return null; const w = parseR
 function otherSubjNames(){ const s = new Set(); SUBJECTS.filter(x => x !== "윈터").forEach(x => parseRosterFor(x).list.forEach(tc => { if (tc.items.length) s.add(tc.name); })); return s; }
 function docIdx(){ const all = teachers.map((_, i) => i); if (subject !== "윈터") return all; const o = otherSubjNames(); const v = all.filter(i => !o.has(teachers[i].name)); return v; }
 function winterRealTime(from, to){ const R = customRows("윈터") || []; const r = R.find(x => x.kind !== "meal" && (+x.from - 1) <= from && to <= (+x.to - 1)); return r && (r.start || r.end) ? `${r.start}~${r.end}` : ""; }
+// 선생님별 '한 수업으로 합치기': work.merge[이름] = [[대표 수업키, 합칠 수업키, ...], ...] → 시간표 안내에서 칸 하나·블럭 하나로
+function mergeMap(name, keys){ const m = {}, has = k => !keys || keys.has(k); ((work.merge || {})[name] || []).forEach(g => { if (!has(g[0])) return; g.slice(1).forEach(k => { if (k !== g[0] && has(k)) m[k] = g[0]; }); }); return m; }
 function ttHTML(t){
-  const c = settings.common, W = winterOf(t.name), tt = W ? { ...W.tt, ...ttOf(t.name) } : ttOf(t.name);
-  const allItems = W ? [...t.items, ...W.items] : t.items;
+  const c = settings.common, W = winterOf(t.name), ttRaw = W ? { ...W.tt, ...ttOf(t.name) } : ttOf(t.name);
+  const items0 = W ? [...t.items, ...W.items] : t.items, MG = mergeMap(t.name, new Set(items0.map(unitKey)));
+  const tt = Object.fromEntries(Object.entries(ttRaw).map(([k, v]) => [k, MG[v] || v]));
+  const hrsOf = {}; items0.forEach(x => { const k = MG[unitKey(x)] || unitKey(x); hrsOf[k] = (hrsOf[k] || 0) + (+x.hours || 0); });
+  const allItems = items0.filter(x => !MG[unitKey(x)]).map(x => hrsOf[unitKey(x)] !== +x.hours ? { ...x, hours: hrsOf[unitKey(x)] } : x);
   const byKey = Object.fromEntries(allItems.map(x => [unitKey(x), x]));
   const V = ttView();
   const wSet = new Set(W ? W.items.map(unitKey) : []), ownK = new Set(t.items.map(unitKey));
@@ -2773,6 +2786,12 @@ function openNameEd(el){
   $("neBanRow").hidden = !ban;
   if (ban){ $("neBan").value = banShow(ban); $("neBanHint").textContent = `원래 이름: ${ban}`; }
   $("neSubj").value = ((work.nameOv || {})[neCtx.who] || {})[neCtx.key] || (it ? (it.name || it.code) : code); $("neSubjHint").textContent = `과목 코드: ${code}`; $("neSubj").disabled = !it;
+  // 합치기: 시간표 안내에서 나의 수업 칸·블럭을 누른 경우만 (같은 선생님의 다른 수업)
+  const isTt = !!el.closest(".page") && !!el.closest(".page").querySelector("table.week");
+  const Wn = neCtx.who ? winterOf(neCtx.who) : null, its = tcur ? (Wn ? [...tcur.items, ...Wn.items] : tcur.items) : [];
+  const G = ((work.merge || {})[neCtx.who] || []).find(g => g[0] === neCtx.key) || [], others = isTt ? its.filter(x => unitKey(x) !== neCtx.key) : [];
+  neCtx.mergeOn = others.length > 0; $("neMerge").hidden = !neCtx.mergeOn;
+  $("neMergeList").innerHTML = others.map(x => { const k = unitKey(x); return `<label><input type="checkbox" data-nemk="${esc(k)}"${G.includes(k) ? " checked" : ""}>${esc(uName(tcur, x))} <span>${esc(banShow(x.ban) || "")} · ${esc(x.hours)}시간</span></label>`; }).join("");
   const box = $("nameEd"); box.hidden = false;
   const r = el.getBoundingClientRect(), W = box.offsetWidth, H = box.offsetHeight;
   let x = r.right + 8, y = r.top; if (x + W > innerWidth - 8) x = Math.max(8, r.left - W - 8); if (y + H > innerHeight - 8) y = Math.max(8, innerHeight - H - 8);
@@ -2787,6 +2806,10 @@ function applyNameEd(reset){
   const nv = reset ? "" : $("neSubj").value.trim(), ov = (work.nameOv ||= {});
   if ($("neAll").checked || reset && !neCtx.who){ if (it){ it.name = nv || (it.src === "tt" ? ttFullName(it.code, "") : it.name); } Object.values(ov).forEach(m => delete m[neCtx.key]); }
   else if (neCtx.who){ const m = (ov[neCtx.who] ||= {}); if (!nv || (it && nv === (it.name || it.code))) delete m[neCtx.key]; else m[neCtx.key] = nv; if (!Object.keys(m).length) delete ov[neCtx.who]; }
+  if (neCtx.mergeOn && neCtx.who){ const sel = reset ? [] : [...document.querySelectorAll("#neMergeList [data-nemk]:checked")].map(c => c.dataset.nemk), M = (work.merge ||= {});
+    let L = (M[neCtx.who] || []).filter(g => g[0] !== neCtx.key).map(g => g.filter(k => k === g[0] ? !sel.includes(k) : !sel.includes(k) && k !== neCtx.key)).filter(g => g.length > 1);
+    if (sel.length) L.push([neCtx.key, ...sel]);
+    if (L.length) M[neCtx.who] = L; else delete M[neCtx.who]; }
   closeNameEd(); markDirty(); renderTtView(); renderPlanEditor(); refresh(); toast(reset ? "자동 이름·교시 시각으로 되돌렸어요." : "바꿨어요. 같은 반·과목이 나오는 안내문에 모두 반영돼요.");
 }
 $("docStage").addEventListener("click", e => { const el = e.target.closest(".page [data-edk]"); if (!el) return; e.stopPropagation(); openNameEd(el); });
@@ -3007,6 +3030,7 @@ function normalizeV3(raw){
     if (d.slotTimes && typeof d.slotTimes === "object") o.slotTimes = Object.fromEntries(Object.entries(d.slotTimes).filter(([k, v]) => typeof v === "string" && v.trim()).map(([k, v]) => [String(k), v.trim()]));
     if (d.rows === "base") o.rows = "base";
     else if (Array.isArray(d.rows)) o.rows = d.rows.filter(r => r && typeof r === "object").map(r => r.kind === "meal" ? { kind: "meal", label: String(r.label || "식사"), start: String(r.start || ""), end: String(r.end || "") } : { kind: "p", label: String(r.label || ""), start: String(r.start || ""), end: String(r.end || ""), from: Math.min(NP, Math.max(1, Math.round(+r.from) || 1)), to: Math.min(NP, Math.max(1, Math.round(+r.to) || Math.round(+r.from) || 1)) });
+    if (Array.isArray(d.baseT)) o.baseT = d.baseT.filter(n => typeof n === "string" && n.trim()).map(String);
     next.subjects[s] = o;
   });
   const w = emptyWork(), rw = raw.work || {};
@@ -3017,12 +3041,24 @@ function normalizeV3(raw){
     Object.entries(bl).forEach(([n, arr]) => { if (Array.isArray(arr)) w.blocked[s][n] = arr.filter(k => /^[월화수목금토]-\d{1,2}$/.test(k)); });
   });
   if (rw.nameOv && typeof rw.nameOv === "object") w.nameOv = Object.fromEntries(Object.entries(rw.nameOv).filter(([n, m]) => m && typeof m === "object").map(([n, m]) => [String(n), Object.fromEntries(Object.entries(m).filter(([k, v]) => typeof v === "string" && v.trim()).map(([k, v]) => [String(k), v.trim()]))]));
+  if (rw.merge && typeof rw.merge === "object") w.merge = Object.fromEntries(Object.entries(rw.merge).filter(([n, L]) => Array.isArray(L)).map(([n, L]) => [String(n), L.filter(g => Array.isArray(g) && g.length > 1).map(g => g.map(String))]).filter(([n, L]) => L.length));
   if (rw.tPeriods && typeof rw.tPeriods === "object") w.tPeriods = Object.fromEntries(Object.entries(rw.tPeriods).filter(([n, a]) => Array.isArray(a)).map(([n, a]) => [n, Array.from({ length: NP }, (_, i) => ({ start: String((a[i] || {}).start || ""), end: String((a[i] || {}).end || "") }))]));
   if (rw.ttCheck && typeof rw.ttCheck === "object") w.ttCheck = { course: String(rw.ttCheck.course || ""), file: String(rw.ttCheck.file || ""), at: String(rw.ttCheck.at || ""), hasOld: !!rw.ttCheck.hasOld,
     diff: (rw.ttCheck.diff || []).filter(d => d && typeof d === "object").map(d => ({ s: String(d.s), name: String(d.name), a: String(d.a ?? ""), b: String(d.b ?? ""), st: String(d.st) })),
     overlaps: (rw.ttCheck.overlaps || []).map(String), issues: (rw.ttCheck.issues || []).map(String) };
   if (data.ui && typeof data.ui === "object") next.ui = { statView: data.ui.statView === "group" ? "group" : "teacher" };
   if (data.ttView && typeof data.ttView === "object") next.ttView = { order: data.ttView.order === "subj" ? "subj" : "ban", showBan: data.ttView.showBan !== false, showHours: data.ttView.showHours !== false, banNames: Object.fromEntries(Object.entries(data.ttView.banNames || {}).filter(([k, v]) => typeof v === "string" && v.trim()).map(([k, v]) => [String(k), v.trim()])) };
+  // 2026.12.08: 오후·저녁 교시를 '정각+10분 시작'으로 (13:00~13:50 → 13:10~14:00 …), 식사 줄도 맞춰 이음 · 한 번만
+  if (!(+data.timeV >= 2)){
+    const S = { "13:00":"13:10","14:00":"14:10","15:00":"15:10","16:00":"16:10","17:00":"17:10","19:00":"19:10","20:00":"20:10","21:00":"21:10" };
+    const E = { "13:50":"14:00","14:50":"15:00","15:50":"16:00","16:50":"17:00","17:50":"18:00","19:50":"20:00","20:50":"21:00","21:50":"22:00" };
+    const st = v => S[v] || v, en = v => E[v] || v;
+    next.periods.forEach((p, i) => { if (i >= 4){ p.start = st(p.start); p.end = en(p.end); } });
+    (next.meals || []).forEach(m => { if (+m.after >= 4){ m.start = en(m.start); m.end = st(m.end); } });
+    SUBJECTS.forEach(sj => { const R = next.subjects[sj].rows; if (sj !== "윈터" && Array.isArray(R)) R.forEach(r => { if (r.kind === "meal"){ r.start = en(r.start); r.end = st(r.end); } else if (+r.from >= 5){ r.start = st(r.start); r.end = en(r.end); } }); });
+    Object.values(w.tPeriods || {}).forEach(a => a.forEach((x, i) => { if (x && i >= 4){ x.start = st(x.start || ""); x.end = en(x.end || ""); } }));
+  }
+  next.timeV = 2;
   return { s: next, w, migrated };
 }
 

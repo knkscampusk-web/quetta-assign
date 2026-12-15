@@ -199,6 +199,11 @@ details.upl{margin-bottom:16px}
 .stepv[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 .stepv[aria-selected="true"] i{background:#fff;color:var(--ink)}
 .sarr{color:var(--muted)}
+.stepv.nt[aria-selected="true"]{background:#5B6AAE;border-color:#5B6AAE}
+.stepv.nt.done i{background:#7E8CC6}
+.stepv.nt[aria-selected="true"] i,.stepv.nt.done[aria-selected="true"] i{background:#fff;color:#5B6AAE}
+#docSeg{display:none}
+
 .more-wrap{position:relative}
 .more{width:38px;height:38px;border:1px solid var(--line-2);border-radius:10px;background:#fff;font-size:20px;font-weight:800;color:var(--sub);cursor:pointer;line-height:1}
 .more[aria-expanded="true"]{border-color:var(--ink);color:var(--ink)}
@@ -771,7 +776,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </head>
 <body>
 <header class="bar">
-  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.11-2</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
+  <div class="brand"><b class="kr">강남대성기숙학원</b><span>수업 배정 · 시간표</span><em class="ver" id="appVer" title="프로그램 버전 · 새 파일을 올린 뒤 이 숫자가 바뀌었는지 확인하세요">v2026.12.15-1</em><button type="button" class="course-chip" id="courseChip" title="다른 학원으로 바꿔요"><span class="cc-label">학원</span><span id="courseChipName">퀘타</span><i aria-hidden="true">▾</i></button></div>
   <div class="bar-actions">
     <span class="auto-status" id="autoStatus" role="status">이 PC 자동 저장 켜짐</span>
     <div class="more-wrap">
@@ -795,9 +800,12 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 
 <nav class="nav">
   <div class="views" role="tablist" aria-label="작업 단계">
+    <!-- 업무 순서: 올리기 → 배정 확인 → 배정 안내문 → 시간표 확인 → 시간표 안내 -->
     <button class="view stepv" type="button" role="tab" data-v="up" aria-selected="true"><i>1</i>올리기</button><span class="sarr" aria-hidden="true">›</span>
-    <button class="view stepv" type="button" role="tab" data-v="grid" aria-selected="false"><i>2</i>확인하기</button><span class="sarr" aria-hidden="true">›</span>
-    <button class="view stepv" type="button" role="tab" data-v="doc" aria-selected="false"><i>3</i>안내문 만들기</button>
+    <button class="view stepv nt" type="button" role="tab" data-v="stat" aria-selected="false"><i>2</i>배정 확인</button><span class="sarr" aria-hidden="true">›</span>
+    <button class="view stepv nt" type="button" role="tab" data-v="notice" aria-selected="false"><i>3</i>배정 안내문</button><span class="sarr" aria-hidden="true">›</span>
+    <button class="view stepv" type="button" role="tab" data-v="grid" aria-selected="false"><i>4</i>시간표 확인</button><span class="sarr" aria-hidden="true">›</span>
+    <button class="view stepv" type="button" role="tab" data-v="tt" aria-selected="false"><i>5</i>시간표 안내</button>
   </div>
   <div class="tabs" id="tabs" role="tablist" aria-label="교과"></div>
 </nav>
@@ -869,7 +877,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
       <div class="pager"><button type="button" data-nav="n-1" aria-label="이전">‹</button><select id="jumpN" aria-label="선생님 선택"></select><button type="button" data-nav="n+1" aria-label="다음">›</button></div>
     </div>
     <div class="sheet-wrap" id="wrapN"></div>
-    <div class="empty" id="emptyN"><strong>시간표를 올리면 여기에 안내문이 나와요</strong>① 올리기에서 배정 명단이나 시간표 엑셀을 올려 주세요.</div>
+    <div class="empty" id="emptyN"><strong>배정표를 올리면 여기에 배정 안내문이 나와요</strong>1 올리기의 '배정표 올리기'에서 올려 주세요.</div>
   </section>
 </main>
 
@@ -944,7 +952,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
 </aside>
 
 <main class="statv" id="vStat" hidden>
-  <div class="adv-bar"><b>고급 · 과목배정표 직접 편집</b><span>여기서 바꾼 내용은 ② 확인하기와 ③ 안내문에 바로 반영돼요.</span><button type="button" class="btn small" data-v="grid">② 확인하기로 ›</button></div>
+  <div class="adv-bar"><b>배정 확인 · 과목배정표</b><span>여기서 확인하고 고친 내용이 배정 안내문에 바로 반영돼요.</span><button type="button" class="btn small" data-v="notice">배정 안내문으로 ›</button></div>
   <div class="stat-head">
     <div><h2 id="statTitle">과목배정</h2><p class="hint" style="margin:2px 0 0">칸이나 카드를 눌러 선생님을 추가·삭제하고 시수를 바로 고칠 수 있어요. 고친 내용은 배정 명단에 자동으로 반영됩니다.</p></div>
     <div class="status" id="statChips" style="margin:0"></div>
@@ -1001,7 +1009,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
     <span id="ttStatusTop" class="status" style="margin:0"></span>
     <span class="sp"></span>
     <button type="button" class="btn" id="btnEditTt" aria-pressed="false">✎ 고치기</button>
-    <button type="button" class="btn primary" data-v="doc">안내문 만들기 ›</button>
+    <button type="button" class="btn primary" data-v="tt">시간표 안내로 ›</button>
     <input type="file" id="fileTt" accept=".xlsx,.xlsm,.xls" hidden>
   </div>
   <details class="panel tt-check" id="ttCheck" open hidden></details>
@@ -1017,7 +1025,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
   <div class="tt-scroll ov" id="ovScroll" hidden><table class="tt ovt" id="ovTable"></table></div>
   <div class="status" id="ttStatus"></div>
   <ul class="tt-warn" id="ttWarn"></ul>
-  <div class="empty" id="emptyG" hidden><strong>먼저 ① 시간표 올리기에서 시간표 엑셀을 올려 주세요</strong>올리면 이 교과 선생님이 여기에 한 줄씩 나타납니다.</div>
+  <div class="empty" id="emptyG" hidden><strong>먼저 1 올리기의 '시간표 올리기'에서 시간표 엑셀을 올려 주세요</strong>올리면 이 교과 선생님이 여기에 한 줄씩 나타납니다.</div>
 </main>
 
 <!-- ============ ④ 시간표 안내 ============ -->
@@ -1072,7 +1080,7 @@ table.mx th.colh small{display:block;font-weight:500;font-size:11px;color:var(--
     </div>
   </details>
   <div class="sheet-wrap" id="wrapT"></div>
-  <div class="empty" id="emptyT"><strong>시간표를 올리면 여기에 시간표 안내가 나와요</strong>① 시간표 올리기에서 시간표 엑셀을 올려 주세요.</div>
+  <div class="empty" id="emptyT"><strong>시간표를 올리면 여기에 시간표 안내가 나와요</strong>1 올리기의 '시간표 올리기'에서 시간표 엑셀을 올려 주세요.</div>
 </main>
 
 <div class="pop" id="pop" hidden></div>
@@ -2948,7 +2956,7 @@ function refresh(){
   if (view === "tt") renderStage("tt");
   if (view === "notice" || view === "tt") renderDocList();
   if (!$("drawer").hidden){ const ae = document.activeElement; if (!ae || !ae.closest("#ttViewNames")) renderTtView(); }
-  if (typeof renderUp === "function" && view !== "up") { const st = wsStats(book.ws[book.cur]); document.querySelector('.stepv[data-v="up"]').classList.toggle("done", st.teachers > 0); document.querySelector('.stepv[data-v="grid"]').classList.toggle("done", st.cells > 0); }
+  if (typeof renderUp === "function") markSteps();
 }
 
 /* ---------- 교과 탭 · 단계 ---------- */
@@ -2964,14 +2972,15 @@ let docKind = "tt", editMode = false;
 function closeMenus(except){ [["moreMenu","btnMore"],["pdfMenu","btnPdf"]].forEach(([m, b]) => { if (m === except) return; $(m).hidden = true; $(b).setAttribute("aria-expanded", "false"); }); }
 function setView(v){
   if (v === "doc") v = docKind;
+  if (v === "upA") v = "up";
+  if (v === "notice" || v === "tt") docKind = v;
   view = v;
-  const isDoc = v === "notice" || v === "tt";
-  $("vUp").hidden = v !== "up"; $("vStat").hidden = v !== "stat"; $("vGrid").hidden = v !== "grid"; $("vDoc").hidden = !isDoc;
+  const isDoc = v === "notice" || v === "tt", isUp = v === "up";
+  $("vUp").hidden = !isUp; $("vStat").hidden = v !== "stat"; $("vGrid").hidden = v !== "grid"; $("vDoc").hidden = !isDoc;
   $("vNotice").hidden = true; $("vTT").hidden = true;
   if ($("docN")) $("docN").hidden = v !== "notice"; if ($("docT")) $("docT").hidden = v !== "tt";
-  const stepOf = { up: "up", grid: "grid", notice: "doc", tt: "doc", stat: "" }[v];
-  document.querySelectorAll(".stepv").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === stepOf)));
-  $("tabs").hidden = v === "up";
+  document.querySelectorAll(".stepv").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === v)));
+  $("tabs").hidden = isUp;
   document.querySelectorAll("[data-doc]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.doc === docKind)));
   document.querySelectorAll("#pdfMenu [data-pdf]").forEach(b => { b.hidden = b.dataset.pdf !== docKind; });
   if (!isDoc) closeDrawer(true);
@@ -3003,19 +3012,20 @@ function setEditMode(on){
   $("btnEditTt").classList.toggle("primary", on);
 }
 $("btnEditTt").addEventListener("click", () => setEditMode(!editMode));
+function markSteps(){ const st = wsStats(book.ws[book.cur]);
+  [["up", st.lines > 0 || st.cells > 0], ["stat", st.lines > 0], ["grid", st.cells > 0]].forEach(([k, on]) => { const b = document.querySelector(`.stepv[data-v="${k}"]`); if (b) b.classList.toggle("done", on); }); }
 // ① 시간표 올리기
 function renderUp(){
   const a = acad(); $("upAcad").textContent = `${a.key}에는 ${a.qm} 수업`;
   const c = work.ttCheck, st = wsStats(book.ws[book.cur]);
-  document.querySelector('.stepv[data-v="up"]').classList.toggle("done", st.teachers > 0);
-  document.querySelector('.stepv[data-v="grid"]').classList.toggle("done", st.cells > 0);
+  markSteps();
   const lf = $("lastFile");
   if (!c && !st.teachers){ lf.hidden = true; lf.innerHTML = ""; return; }
   const n = c ? (c.overlaps || []).length + (c.issues || []).length + (c.diff || []).length : 0;
   lf.hidden = false;
   lf.innerHTML = `<span class="lf-ic">${c ? "XLS" : "직접"}</span><div style="min-width:0"><b>${esc(c ? (c.file || "시간표 엑셀") : "직접 입력한 배정")}</b>
     <small>${c && c.at ? esc(fmtAt(c.at)) + " 올림 · " : ""}선생님 ${st.teachers}명 · 배정 ${st.lines}건 · 시간표 ${st.cells}칸${n ? ` · <span class="warnt">확인할 점 ${n}건</span>` : ""}</small></div>
-    <span class="sp"></span><label class="btn small" for="fileTt">다시 올리기</label><button type="button" class="btn small primary" data-v="grid">확인하러 가기 ›</button>`;
+    <span class="sp"></span><label class="btn small" for="fileTt">다시 올리기</label><button type="button" class="btn small primary" data-v="grid">시간표 확인하러 가기 ›</button>`;
 }
 ["dragenter","dragover"].forEach(ev => $("dropTt").addEventListener(ev, e => { e.preventDefault(); $("dropTt").classList.add("over"); }));
 ["dragleave","drop"].forEach(ev => $("dropTt").addEventListener(ev, () => $("dropTt").classList.remove("over")));
